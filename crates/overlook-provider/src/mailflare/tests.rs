@@ -316,3 +316,57 @@ fn realtime_events_ask_for_a_sync() {
     watcher.stop();
     assert!(!watcher.is_running());
 }
+
+/// Read-only run against a real Mailflare server, for the interoperability matrix:
+/// `OVERLOOK_MAILFLARE_TEST_URL=https://mail.example.com OVERLOOK_MAILFLARE_TEST_KEY=ep_… \
+///  cargo test -p overlook-provider real_mailflare -- --ignored --nocapture`.
+/// Lists mailboxes, takes a snapshot of the first, downloads a few bodies and an attachment,
+/// asks for changes, and holds the realtime socket open for a few seconds. Changes nothing.
+#[test]
+#[ignore]
+fn real_mailflare_server_round_trip() {
+    let var = |n: &str| std::env::var(n).ok().filter(|v| !v.trim().is_empty());
+    let (Some(url), Some(key)) = (var("OVERLOOK_MAILFLARE_TEST_URL"), var("OVERLOOK_MAILFLARE_TEST_KEY")) else {
+        panic!("set OVERLOOK_MAILFLARE_TEST_URL and OVERLOOK_MAILFLARE_TEST_KEY");
+    };
+    let client = Arc::new(MailflareClient::new(&url, &key).unwrap());
+    let info = client.me().unwrap();
+    assert!(info.missing_capabilities().is_empty(), "missing capabilities: {:?}", info.missing_capabilities());
+    let mailboxes = client.mailboxes().unwrap();
+    eprintln!("{} mailboxes", mailboxes.len());
+    let mailbox = mailboxes.first().expect("the key reaches no mailbox");
+    let account = Account { id: AccountId(format!("mailflare:{}", mailbox.address)), provider: ProviderKind::Mailflare, display_name: mailbox.address.clone(), email: mailbox.address.clone(), created_at: 0 };
+    let p = MailflareProvider::new(client.clone(), MailflareSettings { base_url: url.clone(), mailbox_id: mailbox.id.clone(), send_as: mailbox.send_as.clone() });
+    block_on(p.probe()).unwrap();
+    let snap = block_on(p.fetch_snapshot(&account)).unwrap();
+    eprintln!("snapshot: {} labels, {} header rows, {} bodies queued", snap.labels.len(), snap.messages.len(), snap.message_ids.len());
+    let batch: Vec<ProviderId> = snap.message_ids.iter().take(10).cloned().collect();
+    let messages = block_on(p.fetch_messages(&account, &batch, &snap.labels)).unwrap();
+    assert_eq!(messages.len(), batch.len());
+    let threaded = messages.iter().filter(|m| m.rfc_message_id.is_some()).count();
+    let bodies = messages.iter().filter(|m| m.body.is_cached()).count();
+    eprintln!("bodies: {bodies}/{} with a body, {threaded} with a Message-ID", messages.len());
+    if let Some((m, a)) = messages.iter().find_map(|m| m.attachments.first().map(|a| (m, a))) {
+        let bytes = block_on(p.fetch_attachment(&account, m, a)).unwrap();
+        eprintln!("attachment: {} bytes fetched, {} declared", bytes.len(), a.size_bytes);
+        assert!(!bytes.is_empty());
+    }
+    if let Some(m) = messages.first() {
+        let raw = block_on(p.fetch_raw(&account, m)).unwrap();
+        eprintln!("raw: {} bytes", raw.len());
+        assert!(!raw.is_empty());
+    }
+    let changes = block_on(p.fetch_changes(&account, snap.checkpoint.as_deref().unwrap())).unwrap();
+    eprintln!("changes: {} upserts, {} deleted, {} to download", changes.upserts.len(), changes.deleted.len(), changes.message_ids.len());
+    let events = Arc::new(AtomicUsize::new(0));
+    let counter = events.clone();
+    let mut watcher = realtime::RealtimeWatcher::start(client, mailbox.id.clone(), move || {
+        counter.fetch_add(1, Ordering::SeqCst);
+    });
+    let deadline = Instant::now() + Duration::from_secs(8);
+    while Instant::now() < deadline && events.load(Ordering::SeqCst) == 0 {
+        std::thread::sleep(Duration::from_millis(200));
+    }
+    eprintln!("realtime: running={} events={}", watcher.is_running(), events.load(Ordering::SeqCst));
+    watcher.stop();
+}
