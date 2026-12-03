@@ -2,6 +2,7 @@
 
 mod account_mark;
 mod account_setup;
+mod mailflare_setup;
 mod calendar;
 mod calendar_setup;
 mod calendar_subscription;
@@ -489,6 +490,7 @@ fn no_account() -> Account {
 pub(crate) fn sign_in_label_for(provider: ProviderKind, oauth: bool) -> &'static str {
     match provider {
         ProviderKind::Imap | ProviderKind::Pop3 if !oauth => "Update password",
+        ProviderKind::Mailflare => "Update API key",
         _ => "Sign in again",
     }
 }
@@ -687,6 +689,10 @@ pub struct MailWindow {
     /// reports Inbox changes through `idle_events`, which `watch_idle_events` turns into a
     /// sync of that account. Rebuilt by `refresh_idle_watchers` whenever `providers` change.
     idle_watchers: HashMap<AccountId, overlook_provider::imap::idle::IdleWatcher>,
+    /// Mailflare realtime sockets, by account, kept like `idle_watchers`.
+    realtime_watchers: HashMap<AccountId, overlook_provider::mailflare::RealtimeWatcher>,
+    /// The Mailflare add-account (or update-key) dialog, while it is open.
+    pub(crate) mailflare_setup: Option<mailflare_setup::MailflareSetup>,
     idle_events: tokio::sync::mpsc::UnboundedSender<AccountId>,
     signin: Option<SignIn>,
     /// The account whose mail the window shows. Opening an offline folder makes it the
@@ -1134,6 +1140,8 @@ impl MailWindow {
             provider_generation: HashMap::new(),
             account_servers: HashMap::new(),
             idle_watchers: HashMap::new(),
+            realtime_watchers: HashMap::new(),
+            mailflare_setup: None,
             idle_events: idle_tx,
             provider_issues,
             removing_accounts: HashSet::new(),
@@ -1502,6 +1510,7 @@ impl MailWindow {
             Ok(_) if guided.is_some() => this.open_guided_setup(guided.expect("checked"), window, cx),
             Ok("imap") => this.open_account_setup(ProviderKind::Imap, SetupMode::New, window, cx),
             Ok("pop3") => this.open_account_setup(ProviderKind::Pop3, SetupMode::New, window, cx),
+            Ok("mailflare") => this.open_mailflare_setup(None, window, cx),
             // With no account, the window is the add-account page (`welcome.rs`), which also
             // offers the sample mailbox.
             _ => {}
@@ -1947,6 +1956,7 @@ impl MailWindow {
                 let kind = self.accounts.iter().find(|a| &a.id == account).map(|a| a.provider).unwrap_or(ProviderKind::Imap);
                 self.open_account_setup(kind, SetupMode::UpdatePassword(account.clone()), window, cx);
             }
+            Some(ProviderKind::Mailflare) => self.open_mailflare_setup(Some(account.clone()), window, cx),
             _ => self.start_google_sign_in(hint, window, cx),
         }
     }
@@ -1959,6 +1969,10 @@ impl MailWindow {
             Some(ProviderKind::Imap) => match self.providers.get(account).and_then(|p| p.imap.as_ref()) {
                 Some(imap) => imap.servers().incoming.host.clone(),
                 None => "the IMAP server".into(),
+            },
+            Some(ProviderKind::Mailflare) => match self.providers.get(account).and_then(|p| p.mailflare.as_ref()) {
+                Some(mf) => url::Url::parse(&mf.settings().base_url).ok().and_then(|u| u.host_str().map(str::to_owned)).unwrap_or_else(|| "the Mailflare server".into()),
+                None => "the Mailflare server".into(),
             },
             _ => "the mail server".into(),
         }
@@ -5058,6 +5072,7 @@ impl MailWindow {
                     let wording = match account.provider {
                         ProviderKind::Imap | ProviderKind::Pop3 if this.oauth_issuer(&account.id).is_some() => providers::MICROSOFT_SIGN_IN_WORDING,
                         ProviderKind::Imap | ProviderKind::Pop3 => providers::PASSWORD_NEEDED_WORDING,
+                        ProviderKind::Mailflare => providers::MAILFLARE_KEY_WORDING,
                         _ => "Sign in again to continue syncing. Your local drafts are safe.",
                     };
                     this.provider_issues.insert(account.id.clone(), wording.into());
@@ -5201,6 +5216,8 @@ impl MailWindow {
             self.close_folder_prompt(window, cx);
         } else if self.history.is_some() {
             self.close_history(window, cx);
+        } else if self.mailflare_setup.is_some() {
+            self.close_mailflare_setup(window, cx);
         } else if self.account_setup.is_some() {
             self.close_account_setup(window, cx);
         } else if self.adding_account.is_some() {
@@ -5345,6 +5362,7 @@ impl MailWindow {
     /// ones whose account or provider went away. A provider rebuilt with new settings gets a
     /// fresh thread (the old one is dropped, which shuts its socket). Idempotent.
     pub(crate) fn refresh_idle_watchers(&mut self) {
+        self.refresh_realtime_watchers();
         let wanted: HashMap<AccountId, Arc<overlook_provider::imap::ImapProvider>> = self.providers.iter().filter_map(|(id, p)| p.imap.clone().map(|imap| (id.clone(), imap))).collect();
         self.idle_watchers.retain(|id, _| wanted.contains_key(id));
         for (id, provider) in wanted {
@@ -5364,6 +5382,28 @@ impl MailWindow {
                 }
             });
             self.idle_watchers.insert(id, watcher.with_tag(tag));
+        }
+    }
+
+    /// Mailflare's realtime sockets, one per Mailflare account with a provider. Their events
+    /// go down the same channel as IMAP `IDLE` reports.
+    fn refresh_realtime_watchers(&mut self) {
+        let wanted: HashMap<AccountId, Arc<overlook_provider::mailflare::MailflareProvider>> = self.providers.iter().filter_map(|(id, p)| p.mailflare.clone().map(|mf| (id.clone(), mf))).collect();
+        self.realtime_watchers.retain(|id, _| wanted.contains_key(id));
+        for (id, provider) in wanted {
+            let tag = Arc::as_ptr(&provider) as usize;
+            if self.realtime_watchers.get(&id).is_some_and(|w| w.tag() != tag) {
+                self.realtime_watchers.remove(&id);
+            }
+            if self.realtime_watchers.contains_key(&id) {
+                continue;
+            }
+            let events = self.idle_events.clone();
+            let account = id.clone();
+            let watcher = overlook_provider::mailflare::RealtimeWatcher::start(provider.client().clone(), provider.settings().mailbox_id.clone(), move || {
+                let _ = events.send(account.clone());
+            });
+            self.realtime_watchers.insert(id, watcher.with_tag(tag));
         }
     }
 
@@ -6102,6 +6142,7 @@ impl Render for MailWindow {
         let macos = cfg!(target_os = "macos");
         let no_modal = self.settings.is_none()
             && self.account_setup.is_none()
+            && self.mailflare_setup.is_none()
             && self.palette.is_none()
             && self.folder_prompt.is_none();
         let menu_can_act = no_modal && self.composer.is_none();
@@ -6209,6 +6250,7 @@ impl Render for MailWindow {
             .when(self.settings.is_some(), |d| d.child(self.render_settings(cx)))
             .when(self.cal_subscription_modal.is_some(), |d| d.child(self.render_subscription_modal(cx)))
             .when(self.account_setup.is_some(), |d| d.child(self.render_account_setup(cx)))
+            .when(self.mailflare_setup.is_some(), |d| d.child(self.render_mailflare_setup(cx)))
             .when(self.module == Module::Calendar && self.new_event.as_ref().is_some_and(|f| f.dragged.is_some()), |d| d.child(self.render_event_modal(cx)))
             .when(self.event_in_modal().is_some(), |d| d.child(self.render_event_details_modal(cx)))
             .when(self.folder_prompt.is_some(), |d| d.child(self.render_folder_prompt(cx)))

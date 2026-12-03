@@ -107,7 +107,7 @@ pub(super) fn execute(
     }
     if !matches!(
         ctx.account.provider,
-        ProviderKind::Sample | ProviderKind::Pop3 | ProviderKind::Imap
+        ProviderKind::Sample | ProviderKind::Pop3 | ProviderKind::Imap | ProviderKind::Mailflare
     ) {
         return Err(unsupported("Organization is unavailable for this account"));
     }
@@ -170,7 +170,7 @@ fn undo(ctx: &WriteContext<'_>, tx: &McpWriteTxn<'_, '_>, input: Undo) -> Result
         ));
     }
     let operations = tx
-        .organization_apply(changes, ctx.account.provider == ProviderKind::Imap)
+        .organization_apply(changes, matches!(ctx.account.provider, ProviderKind::Imap | ProviderKind::Mailflare))
         .map_err(storage)?;
     if !tx.organization_mark_undone(entry.id).map_err(storage)? {
         return Err(conflict("This history entry has already been undone"));

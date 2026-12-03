@@ -767,7 +767,7 @@ impl MailWindow {
 
     pub(super) fn schedule_draft_sync_for(&self, account: AccountId, window: &mut Window, cx: &mut Context<Self>) {
         let Some(writer) = self.known_account(&account) else { return };
-        if !matches!(writer.provider, ProviderKind::Gmail | ProviderKind::Imap) { return; }
+        if !matches!(writer.provider, ProviderKind::Gmail | ProviderKind::Imap | ProviderKind::Mailflare) { return; }
         if self.sync_through_owner(&account, Duration::from_millis(1500), window, cx) { return; }
         let editor = self.composer.as_ref().map(|c| (c.draft.id.clone(), c.save_generation));
         cx.spawn_in(window, async move |this, cx| {

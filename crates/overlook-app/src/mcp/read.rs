@@ -207,7 +207,7 @@ impl ReadContext<'_> {
                 "mail": {
                     "cached_read":true,
                     "provider_search":matches!(self.account.provider, ProviderKind::Imap | ProviderKind::Sample),
-                    "refresh":matches!(self.account.provider, ProviderKind::Imap | ProviderKind::Sample),
+                    "refresh":matches!(self.account.provider, ProviderKind::Imap | ProviderKind::Mailflare | ProviderKind::Sample),
                     "cache":self.cache_status("mail")?,
                 },
                 "calendar":{"cached_read":calendar,"cache":self.cache_status("calendar")?},
@@ -371,7 +371,7 @@ impl ReadContext<'_> {
     fn refresh_mail(&self) -> Result<Value, Failure> {
         if !matches!(
             self.account.provider,
-            ProviderKind::Sample | ProviderKind::Imap
+            ProviderKind::Sample | ProviderKind::Imap | ProviderKind::Mailflare
         ) {
             return Err(Failure::new(
                 ErrorCode::Unsupported,
@@ -444,6 +444,15 @@ pub fn eligible_account(store: &Store, account: &Account) -> Result<bool, Failur
                 .email
                 .rsplit_once('@')
                 .is_some_and(|(_, host)| eligible_host(host)))
+        }
+        // The server and the mailbox address, like an IMAP account's hosts.
+        ProviderKind::Mailflare => {
+            let settings = store.mailflare_settings(&account.id).map_err(storage)?;
+            Ok(settings.is_some_and(|s| eligible_url(&s.base_url))
+                && account
+                    .email
+                    .rsplit_once('@')
+                    .is_some_and(|(_, host)| eligible_host(host)))
         }
         ProviderKind::Gmail | ProviderKind::Local => Ok(false),
     }

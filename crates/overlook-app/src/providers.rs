@@ -4,6 +4,7 @@ use crate::credentials;
 use overlook_core::*;
 use overlook_provider::gmail::{GmailClient, GmailProvider, GoogleCalendarProvider, OAuthTokens};
 use overlook_provider::imap::ImapProvider;
+use overlook_provider::mailflare::{MailflareClient, MailflareProvider};
 use overlook_provider::microsoft::{ClientConfig, MicrosoftSession};
 use overlook_provider::pop3::Pop3Provider;
 use overlook_provider::sample::SampleProvider;
@@ -15,6 +16,9 @@ use tracing::{info, warn};
 
 /// What the Status row asks for when an IMAP or POP3 account has no usable password.
 pub const PASSWORD_NEEDED_WORDING: &str = "Enter this account’s password again to continue syncing. Your local drafts are safe.";
+
+/// What the Status row asks for when a Mailflare account has no usable API key.
+pub const MAILFLARE_KEY_WORDING: &str = "Enter this account’s Mailflare API key again to continue syncing. Your local drafts are safe.";
 
 /// What the Status row asks for when a Microsoft account's sign-in is missing or rejected.
 pub const MICROSOFT_SIGN_IN_WORDING: &str = "Sign in with Microsoft again to continue syncing. Your local drafts are safe.";
@@ -37,11 +41,13 @@ pub struct AccountProviders {
     /// The sign-in of an IMAP or POP3 account that signs in with Microsoft, for the same
     /// purpose, and for the session limits.
     pub microsoft: Option<Arc<MicrosoftSession>>,
+    /// The same provider as `mail` when it is a Mailflare one, for the realtime watcher.
+    pub mailflare: Option<Arc<MailflareProvider>>,
 }
 
 impl AccountProviders {
     pub fn new(mail: Arc<dyn MailProvider>, calendar: Option<Arc<dyn CalendarProvider>>) -> Self {
-        Self { mail, calendar, imap: None, gmail: None, microsoft: None }
+        Self { mail, calendar, imap: None, gmail: None, microsoft: None, mailflare: None }
     }
 }
 
@@ -77,7 +83,7 @@ pub fn gmail_providers(account: &Account, tokens: OAuthTokens) -> Result<Account
 pub fn imap_providers(servers: MailServers, credential: impl Into<Credential>, outgoing_password: Option<String>) -> AccountProviders {
     let inbox_limit = crate::store_prefs_inbox_limit();
     let provider = Arc::new(ImapProvider::new(servers, credential).with_outgoing_password(outgoing_password).with_inbox_limit(inbox_limit));
-    AccountProviders { mail: provider.clone(), calendar: None, imap: Some(provider), gmail: None, microsoft: None }
+    AccountProviders { mail: provider.clone(), calendar: None, imap: Some(provider), gmail: None, microsoft: None, mailflare: None }
 }
 
 /// Which Microsoft sign-in of each account may write to the keyring: only the newest. A
@@ -260,6 +266,26 @@ pub fn pop3_providers(account: &AccountId, servers: MailServers, credential: imp
     AccountProviders::new(Arc::new(Pop3Provider::new(servers, credential, raw_dir_for(account)).with_outgoing_password(outgoing_password)), None)
 }
 
+/// A Mailflare account: one mailbox on the server, reached with the API key. No calendar.
+pub fn mailflare_providers(settings: MailflareSettings, api_key: &str) -> Result<AccountProviders, String> {
+    let client = Arc::new(MailflareClient::new(&settings.base_url, api_key)?);
+    let provider = Arc::new(MailflareProvider::new(client, settings));
+    Ok(AccountProviders { mail: provider.clone(), calendar: None, imap: None, gmail: None, microsoft: None, mailflare: Some(provider) })
+}
+
+fn stored_mailflare_providers(account: &Account, store: &Store) -> Result<AccountProviders, ProviderIssue> {
+    let settings = match store.mailflare_settings(&account.id) {
+        Ok(Some(s)) => s,
+        Ok(None) => return Err(ProviderIssue::SignInRequired("Finish setting up this Mailflare account to start syncing.".into())),
+        Err(e) => return Err(ProviderIssue::SignInRequired(e.to_string())),
+    };
+    match credentials::load_password(&account.id, credentials::KIND_API_KEY_MAILFLARE) {
+        Ok(Some(key)) => mailflare_providers(settings, &key).map_err(ProviderIssue::SignInRequired),
+        Ok(None) => Err(ProviderIssue::SignInRequired(MAILFLARE_KEY_WORDING.into())),
+        Err(e) => Err(ProviderIssue::SignInRequired(e.to_string())),
+    }
+}
+
 /// The stored passwords of an IMAP or POP3 account: the incoming one, and the outgoing one
 /// when a separate one was saved.
 fn stored_passwords(account: &Account) -> Result<(String, Option<String>), ProviderIssue> {
@@ -284,6 +310,7 @@ pub fn providers_for(account: &Account, sample: &SampleProvider, store: &Store) 
     match account.provider {
         ProviderKind::Sample => Ok(AccountProviders::new(Arc::new(sample.clone()), Some(Arc::new(sample.clone())))),
         ProviderKind::Local => Ok(offline_providers()),
+        ProviderKind::Mailflare => stored_mailflare_providers(account, store),
         ProviderKind::Gmail => match credentials::load_tokens(&account.id) {
             Ok(Some(tokens)) => gmail_providers(account, tokens).map_err(ProviderIssue::SignInRequired),
             Ok(None) => Err(ProviderIssue::SignInRequired("Sign in again to continue syncing. Your local drafts are safe.".into())),

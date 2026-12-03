@@ -86,7 +86,8 @@ pub(super) fn organize(
     }
     let messages = select(ctx, tx, &message_ids)?;
     let labels = tx.organization_labels().map_err(storage)?;
-    let imap = ctx.account.provider == ProviderKind::Imap;
+    // Mailflare files each message in one folder, as IMAP does.
+    let imap = matches!(ctx.account.provider, ProviderKind::Imap | ProviderKind::Mailflare);
     let folder = folder_id
         .as_deref()
         .map(|id| lookup_folder(ctx, &labels, id))

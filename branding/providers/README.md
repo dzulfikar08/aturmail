@@ -10,6 +10,7 @@ These are the marks on the welcome screen's account choices, embedded by `crates
 | `aol.svg` | AOL | Simple Icons 13.21.0 (CC0-1.0), filled with its listed brand colour `#3399FF`. |
 | `proton-mail.svg` | Proton Mail | Simple Icons 13.21.0 (CC0-1.0), filled with its listed brand colour `#6D4AFF`. |
 | `yahoo.svg` | Placeholder | Drawn for Overlook: a plain "Y" in Yahoo purple. It is **not** Yahoo's logo; Yahoo withdrew its marks from Simple Icons. Replace it with official artwork. |
+| `mailflare.svg` | Placeholder | Drawn for Overlook: an envelope under a small flame, in an orange close to Cloudflare's. Mailflare is self-hosted and has no logo of its own. |
 | `fastmail.svg` | Placeholder | Drawn for Overlook: a plain "F" in a Fastmail blue. It is **not** Fastmail's logo, for the same reason. Replace it with official artwork. |
 
 The IMAP and POP3 choices use Overlook's own colour icons, `branding/icons/imap.svg` and `pop3.svg`, which follow the theme like the other action icons.

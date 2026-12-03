@@ -31,6 +31,7 @@ impl AccountMark {
         match account.provider {
             ProviderKind::Sample | ProviderKind::Local => Self::Overlook,
             ProviderKind::Gmail => GOOGLE,
+            ProviderKind::Mailflare => Self::Logo("overlook/providers/mailflare.svg", 0.9),
             ProviderKind::Imap | ProviderKind::Pop3 => {
                 if servers.is_some_and(|s| s.oauth == Some(OAuthIssuer::Microsoft)) {
                     return MICROSOFT;

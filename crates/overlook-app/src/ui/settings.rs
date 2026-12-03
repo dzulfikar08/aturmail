@@ -1120,6 +1120,10 @@ impl MailWindow {
             (ProviderKind::Gmail, _) => "Connected through the Gmail and Google Calendar APIs.".to_owned(),
             (ProviderKind::Sample, _) => "Sample account with fictional mail; nothing leaves this device.".to_owned(),
             (ProviderKind::Local, _) => "Offline folders, kept only on this computer.".to_owned(),
+            (ProviderKind::Mailflare, _) => match self.store.mailflare_settings(&account.id).ok().flatten() {
+                Some(s) => format!("Connected to the Mailflare server at {} through its API, with live updates. The API key is kept in the system keyring.", s.base_url),
+                None => "Mailflare server settings are not set up yet.".to_owned(),
+            },
             (ProviderKind::Imap, Some(s)) if s.oauth.is_some() => format!("Mail is read over IMAP from {} and sent through {}. Signed in with Microsoft; the sign-in is kept in the system keyring.", s.incoming.address(), s.outgoing.address()),
             (ProviderKind::Imap, Some(s)) => {
                 // An app-password service names what is stored ("App-specific password").
@@ -1286,7 +1290,7 @@ impl MailWindow {
                 let sign_out_id = account.id.clone();
                 d.child(section("Sign out", None)).child(setting_row(
                     "Sign out of this account",
-                    if is_gmail { "Revokes Overlook’s access at Google and deletes the stored sign-in. Downloaded mail stays on this device until you sign in again. Requires internet." } else if oauth.is_some() { "Deletes the stored Microsoft sign-in from the system keyring. Downloaded mail stays on this device until you sign in again. Microsoft can’t revoke a single sign-in for an app; to remove Overlook’s access there too, use your Microsoft account’s app permissions." } else { "Deletes the stored password from the system keyring. Downloaded mail stays on this device until you sign in again." },
+                    if is_gmail { "Revokes Overlook’s access at Google and deletes the stored sign-in. Downloaded mail stays on this device until you sign in again. Requires internet." } else if oauth.is_some() { "Deletes the stored Microsoft sign-in from the system keyring. Downloaded mail stays on this device until you sign in again. Microsoft can’t revoke a single sign-in for an app; to remove Overlook’s access there too, use your Microsoft account’s app permissions." } else if account.provider == ProviderKind::Mailflare { "Deletes the stored API key from the system keyring. Downloaded mail stays on this device until you enter a key again. To revoke the key itself, delete it on your Mailflare server’s API keys page." } else { "Deletes the stored password from the system keyring. Downloaded mail stays on this device until you sign in again." },
                     Button::new("settings-sign-out").small().label("Sign out").on_click(cx.listener(move |this, _, window, cx| {
                         this.close_settings(window, cx);
                         this.sign_out_account(sign_out_id.clone(), None, window, cx);

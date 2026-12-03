@@ -45,6 +45,7 @@ enum Connect {
     Microsoft,
     Guide(&'static AppPasswordGuide),
     Server(ProviderKind),
+    Mailflare,
 }
 
 /// How a choice is pictured.
@@ -95,10 +96,11 @@ impl Choice {
     }
 
     /// Any server, for everything else.
-    fn servers() -> [Self; 2] {
+    fn servers() -> [Self; 3] {
         [
             Self { id: "welcome-imap".into(), name: "IMAP account".into(), detail: "Keeps your mail on the server", mark: Mark::Own(ColorIcon::Imap), connect: Connect::Server(ProviderKind::Imap) },
             Self { id: "welcome-pop3".into(), name: "POP3 account".into(), detail: "Downloads mail to this device", mark: Mark::Own(ColorIcon::Pop3), connect: Connect::Server(ProviderKind::Pop3) },
+            Self { id: "welcome-mailflare".into(), name: "Mailflare".into(), detail: "Your own Mailflare server", mark: Mark::Logo("overlook/providers/mailflare.svg", 0.9), connect: Connect::Mailflare },
         ]
     }
 }
@@ -366,6 +368,7 @@ impl MailWindow {
                     .overflow_y_scrollbar(),
             )
             .when(self.account_setup.is_some(), |d| d.child(self.render_account_setup(cx)))
+            .when(self.mailflare_setup.is_some(), |d| d.child(self.render_mailflare_setup(cx)))
             .when(cfg!(target_os = "macos") && self.settings.is_some(), |d| d.child(self.render_settings(cx)))
     }
 
@@ -447,6 +450,7 @@ impl MailWindow {
             Connect::Microsoft => self.open_microsoft_setup(window, cx),
             Connect::Guide(guide) => self.open_guided_setup(guide, window, cx),
             Connect::Server(kind) => self.open_account_setup(kind, SetupMode::New, window, cx),
+            Connect::Mailflare => self.open_mailflare_setup(None, window, cx),
         }
     }
 }

@@ -140,9 +140,10 @@ pub fn grant(
                     && !id.chars().any(char::is_control)
                     && (matches!(id.as_str(), "sample" | "sample-secondary")
                         || id.starts_with("imap:")
-                        || id.starts_with("pop3:"))
+                        || id.starts_with("pop3:")
+                        || id.starts_with("mailflare:"))
             }),
-        "Use explicit sample, IMAP, or POP3 account IDs"
+        "Use explicit sample, IMAP, POP3, or Mailflare account IDs"
     );
     Profile::open(profile)?.grant(client, account_ids, permissions)
 }

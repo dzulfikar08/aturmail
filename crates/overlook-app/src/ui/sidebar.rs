@@ -327,7 +327,7 @@ impl MailWindow {
     // security assessment, every Gmail user signs in again), implement `DeleteForever` in the
     // Gmail provider with `messages/batchDelete`, then offer Empty Folder for Gmail too.
     fn can_empty(&self, account: &AccountId, view: &MailboxView) -> bool {
-        matches!(view, MailboxView::Kind(LabelKind::Trash | LabelKind::Spam)) && self.is_imap(account)
+        matches!(view, MailboxView::Kind(LabelKind::Trash | LabelKind::Spam)) && (self.is_imap(account) || self.accounts.iter().any(|a| &a.id == account && a.provider == ProviderKind::Mailflare))
     }
 
     fn is_imap(&self, account: &AccountId) -> bool {

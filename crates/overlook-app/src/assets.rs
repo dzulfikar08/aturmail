@@ -52,6 +52,7 @@ const EMBEDDED: &[(&str, &[u8])] = &[
     ("overlook/providers/proton-mail.svg", include_bytes!("../../../branding/providers/proton-mail.svg")),
     ("overlook/providers/yahoo.svg", include_bytes!("../../../branding/providers/yahoo.svg")),
     ("overlook/providers/fastmail.svg", include_bytes!("../../../branding/providers/fastmail.svg")),
+    ("overlook/providers/mailflare.svg", include_bytes!("../../../branding/providers/mailflare.svg")),
 ];
 
 
@@ -202,7 +203,7 @@ mod tests {
         let assets = Assets;
         let renderer = gpui_kit::SvgRenderer::new(Arc::new(Assets));
         let marks = EMBEDDED.iter().map(|(path, _)| *path).filter(|path| path.starts_with("overlook/providers/"));
-        assert_eq!(marks.clone().count(), 7);
+        assert_eq!(marks.clone().count(), 8);
         for path in marks {
             let bytes = assets.load(path).unwrap().unwrap_or_else(|| panic!("{path} is embedded"));
             if !path.ends_with(".svg") {

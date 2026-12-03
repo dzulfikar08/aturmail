@@ -14,7 +14,8 @@
 //! hold their passwords under [`KIND_PASSWORD_INCOMING`] and, unless the outgoing server
 //! shares it, [`KIND_PASSWORD_OUTGOING`]; IMAP and POP3 accounts that sign in with Microsoft
 //! hold their OAuth tokens under [`KIND_OAUTH_MICROSOFT`] instead of a password. Contacts
-//! connections keep their own: a contacts server's password under
+//! connections keep their own. Mailflare accounts hold their server's API key under
+//! [`KIND_API_KEY_MAILFLARE`]. Contacts connections keep their own: a contacts server's password under
 //! [`overlook_core::ContactsConnection::SECRET_KIND`], and the Microsoft sign-in that allows
 //! contacts under [`KIND_OAUTH_MICROSOFT_CONTACTS`].
 
@@ -44,6 +45,8 @@ pub const KIND_OAUTH_MICROSOFT_CONTACTS: &str = "oauth-tokens:microsoft-contacts
 pub const KIND_PASSWORD_INCOMING: &str = "password:incoming";
 /// SMTP password, UTF-8. Absent when "same as incoming" is ticked.
 pub const KIND_PASSWORD_OUTGOING: &str = "password:outgoing";
+/// A Mailflare server's API key (`ep_…`), UTF-8.
+pub const KIND_API_KEY_MAILFLARE: &str = "api-key:mailflare";
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum VaultError {

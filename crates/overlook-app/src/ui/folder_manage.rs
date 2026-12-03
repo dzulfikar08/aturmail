@@ -231,7 +231,7 @@ impl MailWindow {
             Some(p) => format!("Move “{}” into “{}”?", label.name, p.name),
             None => format!("Move “{}” to the top level?", label.name),
         };
-        let detail = if matches!(account.provider, ProviderKind::Imap | ProviderKind::Local) { "Its messages and the folders inside it move with it." } else { "Its messages and the labels inside it move with it." };
+        let detail = if matches!(account.provider, ProviderKind::Imap | ProviderKind::Local | ProviderKind::Mailflare) { "Its messages and the folders inside it move with it." } else { "Its messages and the labels inside it move with it." };
         let answer = window.prompt(PromptLevel::Info, &title, Some(detail), &["Move", "Cancel"], cx);
         cx.spawn_in(window, async move |this, cx| {
             if answer.await != Ok(0) {
@@ -392,7 +392,13 @@ impl MailWindow {
     /// Removes a Gmail label after asking; its messages stay, and Undo puts it back on them.
     fn delete_label(&mut self, account: Account, label: Label, window: &mut Window, cx: &mut Context<Self>) {
         let account_id = account.id.clone();
-        let answer = window.prompt(PromptLevel::Warning, &format!("Delete the label “{}”?", label.name), Some("The label is removed. Its messages stay in your mailbox."), &["Delete", "Cancel"], cx);
+        // Mailflare puts a deleted folder's messages back in the Inbox.
+        let (question, detail) = if account.provider == ProviderKind::Mailflare {
+            (format!("Delete the folder “{}”?", label.name), "The folder is removed. Its messages go back to the Inbox, and the folders inside it move up a level.")
+        } else {
+            (format!("Delete the label “{}”?", label.name), "The label is removed. Its messages stay in your mailbox.")
+        };
+        let answer = window.prompt(PromptLevel::Warning, &question, Some(detail), &["Delete", "Cancel"], cx);
         cx.spawn_in(window, async move |this, cx| {
             if answer.await != Ok(0) {
                 return;
