@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 authors.workspace = true
-description = "Mail provider adapters for Overlook: the provider trait, the sample provider, and the Gmail API provider."
+description = "Mail provider adapters for Overlook: the provider trait, the sample provider, the Gmail API provider, and the Mailflare REST provider."
 
 [features]
 # Exposes fake IMAP, SMTP and CalDAV servers so other crates' tests can drive the
@@ -33,6 +33,8 @@ roxmltree = "0.21"
 url = "2"
 ical = { version = "0.11", default-features = false, features = ["ical"] }
 jiff = { workspace = true }
+# Mailflare live updates: the WebSocket handshake and framing only; TLS is the rustls above.
+tungstenite = { version = "0.29", default-features = false, features = ["handshake"] }
 
 [dev-dependencies]
 tracing-subscriber = { workspace = true }

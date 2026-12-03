@@ -14,6 +14,7 @@ pub mod gmail;
 pub mod ics_subscription;
 pub mod imap;
 pub mod local;
+pub mod mailflare;
 pub mod microsoft;
 pub mod mime;
 pub mod oauth;
