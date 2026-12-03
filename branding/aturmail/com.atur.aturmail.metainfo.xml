@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.atur.aturmail</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Aturmail</name>
+  <summary>All your mail, in order</summary>
+  <developer id="com.atur"><name>Atur</name></developer>
+  <description>
+    <p>Aturmail keeps Gmail, IMAP, POP3 and Mailflare accounts in one native, local-first mail and calendar client for Linux and macOS.</p>
+    <p>Based on Overlook by Last Refuge (MIT).</p>
+  </description>
+  <launchable type="desktop-id">com.atur.aturmail.desktop</launchable>
+  <url type="homepage">https://diatur.com/</url>
+  <content_rating type="oars-1.1" />
+</component>

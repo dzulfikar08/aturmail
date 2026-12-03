@@ -53,6 +53,11 @@ perl -0pi -e '
   s/setting_row\("Source", "", (Button::new\("about-repo"\))/setting_row("Based on Overlook by Last Refuge (MIT)", "", $1/g;
   s/entry\(AB, "Links", "Source", "github\.com\/last-refuge\/overlook"/entry(AB, "Links", "Based on Overlook", "github.com\/last-refuge\/overlook"/g;
 
+  # Packaging metadata.
+  s/# Maintainer: Last Refuge <hello\@lastrefuge\.ai>/# Maintainer: Dzulfikar Ats Tsauri/g;
+  s/<developer id="ai\.lastrefuge"><name>Last Refuge<\/name><\/developer>/<developer id="com.atur"><name>Atur<\/name><\/developer>/g;
+  s{https://lastrefuge\.ai/}{https://diatur.com/}g;
+
   # Releases and the updater point at Aturmail, except the credit lines above.
   s{^(.*(?:about-repo|"Based on Overlook").*)$}{ (my $x = $1) =~ s/last-refuge\/overlook/\x01KEEP\x01/g; $x }gme;
   s{last-refuge/overlook}{'"$REPO"'}g;
@@ -79,8 +84,11 @@ perl -0pi -e '
   s/"overlook"/"aturmail"/g if $is_rs;
   s{(bin/|release/|debug/|MacOS/|theme-set\.d/|command -v |Usage: |/tmp/)overlook\b}{$1aturmail}g;
   s/\boverlook(?= --)/aturmail/g;
+  s/\boverlook(?= mcp\b)/aturmail/g;
   s/\boverlook(-launch-|-tray-icons)/aturmail$1/g;
   s/\boverlook\.log\b/aturmail.log/g;
+  s/CARGO_BIN_EXE_overlook\b/CARGO_BIN_EXE_aturmail/g;
+  s{"overlook/google-oauth-client\.json"}{"aturmail/google-oauth-client.json"}g;
   s/(?<![\w.\$-])(?<!crates\/)(?<!-p )overlook(?![\w-]|\.sqlite)/aturmail/g if $is_pkg;
   s/\bOverlook(?=\.(?:app|icns|iconset)\b)/Aturmail/g;
 
@@ -120,6 +128,7 @@ patch_rs crates/overlook-app/src/updater.rs '
 grep -q "Dzulfikar Ats Tsauri" LICENSE || perl -0pi -e 's/(Copyright \(c\)[^\n]*Last Refuge[^\n]*\n)/$1Copyright (c) 2026 Dzulfikar Ats Tsauri (Aturmail changes)\n/' LICENSE
 grep -q "Dzulfikar Ats Tsauri" LICENSE || die "LICENSE copyright line not found"
 cp "$BRAND/README.md" README.md
+cp "$BRAND/$APP_ID.metainfo.xml" "packaging/$APP_ID.metainfo.xml"
 
 # --- 5. Leftovers ------------------------------------------------------------------------------
 left=$(git grep -n -I -E '\bOverlook\b|lastrefuge|last-refuge' -- crates packaging Makefile scripts install.sh docs \
