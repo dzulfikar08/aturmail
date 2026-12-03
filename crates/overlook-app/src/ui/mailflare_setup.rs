@@ -342,7 +342,8 @@ impl MailWindow {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    // Named imports: the parent's glob imports bring in a `test` attribute of their own.
+    use super::{connect, mailflare_account_id};
     use overlook_provider::mailflare::fake::{FakeMailflare, API_KEY};
 
     #[test]
