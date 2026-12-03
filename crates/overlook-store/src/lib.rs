@@ -1500,6 +1500,27 @@ impl Store {
         })
     }
 
+    /// The server and mailbox of a Mailflare account. `None` for other accounts.
+    pub fn mailflare_settings(&self, account: &AccountId) -> Result<Option<MailflareSettings>> {
+        self.with_read(|c| {
+            let raw: Option<String> = c.query_row("SELECT settings_json FROM mailflare_accounts WHERE account_id=?1", [&account.0], |r| r.get(0)).optional()?;
+            Ok(match raw {
+                Some(json) => Some(serde_json::from_str(&json)?),
+                None => None,
+            })
+        })
+    }
+
+    pub fn set_mailflare_settings(&self, account: &AccountId, settings: &MailflareSettings) -> Result<()> {
+        self.with_conn(|c| {
+            c.execute(
+                "INSERT INTO mailflare_accounts(account_id, settings_json) VALUES(?1,?2) ON CONFLICT(account_id) DO UPDATE SET settings_json=excluded.settings_json",
+                params![account.0, serde_json::to_string(settings)?],
+            )?;
+            Ok(())
+        })
+    }
+
     /// Whether this device holds the only copy of the account's mail (POP3). Eviction must
     /// never touch such accounts, and [`Store::merge_remote_messages`] keeps their local
     /// flags and labels, which the provider cannot know.
@@ -2944,7 +2965,7 @@ fn save_draft_tx(tx: &Connection, d: &Draft) -> Result<()> {
     ensure_owned(tx, Owned::Draft, &d.account_id, [d.id.0.as_str()])?;
     let owner: Option<String> = tx.query_row("SELECT account_id FROM draft_sync WHERE draft_id=?1", [&d.id.0], |r| r.get(0)).optional()?;
     if owner.is_some_and(|owner| owner != d.account_id.0) { return Err(StoreError::NotOwned("draft")); }
-    tx.execute("INSERT OR IGNORE INTO draft_sync(draft_id, account_id) SELECT ?1,?2 FROM accounts WHERE id=?2 AND provider IN ('gmail','imap')", params![d.id.0, d.account_id.0])?;
+    tx.execute("INSERT OR IGNORE INTO draft_sync(draft_id, account_id) SELECT ?1,?2 FROM accounts WHERE id=?2 AND provider IN ('gmail','imap','mailflare')", params![d.id.0, d.account_id.0])?;
     let remote: Option<String> = tx.query_row("SELECT remote_json FROM draft_sync WHERE draft_id=?1", [&d.id.0], |r| r.get(0)).optional()?.flatten();
     let remote: Option<RemoteDraft> = remote.as_deref().map(serde_json::from_str).transpose()?;
     // Its conversation and the message it replies to must be the same account's.
@@ -3096,6 +3117,24 @@ fn load_drafts(c: &Connection, where_clause: &str, args: &[&dyn rusqlite::ToSql]
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn mailflare_settings_are_kept_per_account_and_go_with_it() {
+        let store = Store::open_in_memory().unwrap();
+        let account = Account { id: AccountId::from("mailflare:me@example.com"), provider: ProviderKind::Mailflare, display_name: "Me".into(), email: "me@example.com".into(), created_at: 0 };
+        store.upsert_account(&account).unwrap();
+        assert_eq!(store.accounts().unwrap()[0].provider, ProviderKind::Mailflare);
+        assert_eq!(store.mailflare_settings(&account.id).unwrap(), None);
+        let settings = MailflareSettings { base_url: "https://mail.example.com".into(), mailbox_id: "mbx_1".into(), send_as: vec!["me@example.com".into()] };
+        store.set_mailflare_settings(&account.id, &settings).unwrap();
+        assert_eq!(store.mailflare_settings(&account.id).unwrap(), Some(settings));
+        // Mailflare drafts synchronize with the server like Gmail and IMAP ones.
+        let draft = Draft::new(account.id.clone(), DraftKind::New, 1);
+        store.save_draft(&draft).unwrap();
+        assert_eq!(store.draft_sync_entries(&account.id).unwrap().len(), 1);
+        store.delete_account(&account.id).unwrap();
+        assert_eq!(store.mailflare_settings(&account.id).unwrap(), None);
+    }
 
     fn account() -> Account {
         Account {

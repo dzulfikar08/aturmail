@@ -17,6 +17,9 @@ pub enum ProviderKind {
     /// Offline folders: mail kept only on this device, never synchronized. There is one such
     /// account ([`OFFLINE_ACCOUNT_ID`]); it is not listed with the user's accounts.
     Local,
+    /// A self-hosted Mailflare server (Cloudflare Worker mail) through its REST API. One
+    /// account is one remote mailbox.
+    Mailflare,
 }
 
 /// The id of the account that holds offline folders.
@@ -30,6 +33,7 @@ impl ProviderKind {
             ProviderKind::Imap => "IMAP",
             ProviderKind::Pop3 => "POP3",
             ProviderKind::Local => "On this computer",
+            ProviderKind::Mailflare => "Mailflare",
         }
     }
 
@@ -40,6 +44,7 @@ impl ProviderKind {
             ProviderKind::Imap => "imap",
             ProviderKind::Pop3 => "pop3",
             ProviderKind::Local => "local",
+            ProviderKind::Mailflare => "mailflare",
         }
     }
 
@@ -50,6 +55,7 @@ impl ProviderKind {
             "imap" => Some(ProviderKind::Imap),
             "pop3" => Some(ProviderKind::Pop3),
             "local" => Some(ProviderKind::Local),
+            "mailflare" => Some(ProviderKind::Mailflare),
             _ => None,
         }
     }
