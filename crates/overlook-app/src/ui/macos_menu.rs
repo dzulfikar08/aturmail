@@ -63,25 +63,25 @@ pub(super) fn init(cx: &mut App) {
     cx.on_action(|_: &ShowAllApps, cx| cx.unhide_other_apps());
     cx.on_action(|_: &QuitOverlook, cx| cx.defer(crate::lifecycle::quit));
     cx.on_action(|_: &OpenOverlookHelp, cx| {
-        cx.open_url("https://github.com/last-refuge/overlook#readme");
+        cx.open_url("https://github.com/dzulfikar08/aturmail#readme");
     });
     cx.on_action(|_: &OpenKeyboardShortcuts, cx| {
-        cx.open_url("https://github.com/last-refuge/overlook#keyboard");
+        cx.open_url("https://github.com/dzulfikar08/aturmail#keyboard");
     });
 
     cx.set_menus([
-        Menu::new("Overlook").items([
-            MenuItem::action("About Overlook", AboutOverlook),
+        Menu::new("Aturmail").items([
+            MenuItem::action("About Aturmail", AboutOverlook),
             MenuItem::separator(),
             MenuItem::action("Settings…", ShowSettings),
             MenuItem::separator(),
             MenuItem::os_submenu("Services", SystemMenuType::Services),
             MenuItem::separator(),
-            MenuItem::action("Hide Overlook", HideOverlook),
+            MenuItem::action("Hide Aturmail", HideOverlook),
             MenuItem::action("Hide Others", HideOtherApps),
             MenuItem::action("Show All", ShowAllApps),
             MenuItem::separator(),
-            MenuItem::action("Quit Overlook", QuitOverlook),
+            MenuItem::action("Quit Aturmail", QuitOverlook),
         ]),
         Menu::new("File").items([
             MenuItem::action("New Message", NewMailMessage),
@@ -130,7 +130,7 @@ pub(super) fn init(cx: &mut App) {
             MenuItem::action("Zoom", ZoomWindow),
         ]),
         Menu::new("Help").items([
-            MenuItem::action("Overlook Help", OpenOverlookHelp),
+            MenuItem::action("Aturmail Help", OpenOverlookHelp),
             MenuItem::action("Keyboard Shortcuts", OpenKeyboardShortcuts),
         ]),
     ]);

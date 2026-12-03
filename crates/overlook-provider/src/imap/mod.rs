@@ -11,7 +11,7 @@
 //! reopened once before the call reports [`ProviderError::Offline`]. The checkpoint the sync
 //! engine stores is the JSON of all folder cursors ([`Checkpoint`]): per folder its
 //! `UIDVALIDITY`, the highest UID seen, the `HIGHESTMODSEQ` last seen, and the UIDs
-//! Overlook holds with their `\Seen` and `\Flagged` state, so `fetch_changes` can find new
+//! Aturmail holds with their `\Seen` and `\Flagged` state, so `fetch_changes` can find new
 //! mail, flag changes and deletions with a `UID SEARCH ALL` and a `UID FETCH (FLAGS)` per
 //! folder on any server. When the server advertises `CONDSTORE`, one
 //! `UID FETCH <known> (UID FLAGS) (CHANGEDSINCE <modseq>)` replaces the flag refresh; with
@@ -126,7 +126,7 @@ pub struct FolderCursor {
     /// `HIGHESTMODSEQ` when the folder was last read, for `CHANGEDSINCE`; 0 when the server
     /// has no `CONDSTORE` or the folder has not been read since the extension was adopted.
     pub highest_modseq: u64,
-    /// UIDs Overlook holds (sequence set).
+    /// UIDs Aturmail holds (sequence set).
     pub known: String,
     /// Subset of `known` that carried `\Seen` when last checked.
     pub seen: String,

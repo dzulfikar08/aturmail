@@ -1,4 +1,4 @@
-//! Transport-independent operations for Overlook's local, account-scoped service.
+//! Transport-independent operations for Aturmail's local, account-scoped service.
 
 use serde::{Deserialize, Serialize};
 

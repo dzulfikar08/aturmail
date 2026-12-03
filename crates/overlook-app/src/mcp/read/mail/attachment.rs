@@ -20,7 +20,7 @@ const MAX_BYTES: u64 = 24 * 1024;
 const SAMPLE_PART: &str = "mcp-sample-attachment-v1";
 const SAMPLE_FILENAME: &str = "sample-notes.txt";
 const SAMPLE_BYTES: &[u8] =
-    b"Overlook sample mailbox attachment.\nFictional notes for the project handoff.\n";
+    b"Aturmail sample mailbox attachment.\nFictional notes for the project handoff.\n";
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

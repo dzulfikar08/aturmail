@@ -324,13 +324,13 @@ fn run() -> Result<(), String> {
             Security::Plain => 25,
         });
         let from = env("SPIKE_FROM").unwrap_or_else(|| user.clone());
-        let message_id = format!("<spike-{}@overlook.lastrefuge.ai>", std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0));
+        let message_id = format!("<spike-{}@aturmail.diatur.com>", std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0));
         let email = lettre::Message::builder()
             .from(from.parse().map_err(|e| format!("SPIKE_FROM: {e}"))?)
             .to(to.parse().map_err(|e| format!("SPIKE_SEND_TO: {e}"))?)
-            .subject("Overlook IMAP/SMTP spike")
+            .subject("Aturmail IMAP/SMTP spike")
             .message_id(Some(message_id.clone()))
-            .body(String::from("This message was sent by the Overlook M0 spike over SMTP, then appended to Sent over IMAP.\n"))
+            .body(String::from("This message was sent by the Aturmail M0 spike over SMTP, then appended to Sent over IMAP.\n"))
             .map_err(|e| format!("building the message: {e}"))?;
         let raw = email.formatted();
 

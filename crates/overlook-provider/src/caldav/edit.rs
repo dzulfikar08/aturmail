@@ -255,7 +255,7 @@ pub fn prepare_resource(
             name: "VCALENDAR".into(),
             items: vec![
                 Item::Property("VERSION:2.0".into()),
-                Item::Property("PRODID:-//Last Refuge//Overlook//EN".into()),
+                Item::Property("PRODID:-//Last Refuge//Aturmail//EN".into()),
             ],
         },
     };

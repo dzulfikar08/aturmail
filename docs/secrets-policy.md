@@ -1,38 +1,38 @@
 # Secrets access policy
 
-This policy covers Overlook 1.6.1, plus the Microsoft sign-in added for 1.6.22. Line references in the
+This policy covers Aturmail 1.6.1, plus the Microsoft sign-in added for 1.6.22. Line references in the
 Microsoft rows and paragraphs are to 1.6.22. The storage backend description also covers the
-macOS preview. The policy lists each secret Overlook keeps, which parts of Overlook may read,
+macOS preview. The policy lists each secret Aturmail keeps, which parts of Aturmail may read,
 write or delete it, which users and processes the operating
 system lets reach it, and how that access is logged. All statements are checked against the source;
 paths are relative to the repository root.
 
 ## Where secrets live
 
-Overlook keeps secrets only in the operating system's credential store. On macOS the
+Aturmail keeps secrets only in the operating system's credential store. On macOS the
 `security-framework` crate stores generic passwords in Apple Keychain. On Linux `oo7` uses
 the freedesktop Secret Service (GNOME Keyring, KWallet) by default. A missing or inaccessible
-credential store produces an error in Overlook.
+credential store produces an error in Aturmail.
 
-On Linux, Overlook decides which of `oo7`'s two backends to use (`credentials/secret_service.rs`, `sandboxed` and
+On Linux, Aturmail decides which of `oo7`'s two backends to use (`credentials/secret_service.rs`, `sandboxed` and
 `keyring`). A sandbox is `/.flatpak-info` (Flatpak) or a `snap.*` scope in the process's own cgroup
 (Snap), the test `oo7` makes, and nothing else. No environment variable counts: `GTK_USE_PORTAL`
 only asks GTK to send GTK's dialogs through the portals, yet `oo7`'s own test counts it as proof of a
 sandbox, which put mail passwords in `~/.local/share/keyrings/default.keyring` for anyone who sets it
 session-wide; and `FLATPAK_ID` or `SNAP` reach programs started from a sandboxed app's terminal.
-Inside a sandbox without the secrets portal, Overlook uses the Secret Service, as `oo7` does.
+Inside a sandbox without the secrets portal, Aturmail uses the Secret Service, as `oo7` does.
 
 On Linux, every secret is one keyring item with three attributes.
 
 | Attribute     | Value                                                                     |
 |---------------|---------------------------------------------------------------------------|
-| `application` | `ai.lastrefuge.Overlook` (`credentials.rs:22`)                            |
-| `account`     | the Overlook account id: `gmail:<address>`, `imap:<address>` or `pop3:<address>` (Microsoft accounts are `imap:` or `pop3:` accounts) |
+| `application` | `com.atur.aturmail` (`credentials.rs:22`)                            |
+| `account`     | the Aturmail account id: `gmail:<address>`, `imap:<address>` or `pop3:<address>` (Microsoft accounts are `imap:` or `pop3:` accounts) |
 | `kind`        | one of the values in the table below                                      |
 
-On Linux, keyring managers show the label `Overlook <what> (<account id>)`. On macOS, Overlook
-uses `ai.lastrefuge.Overlook:<account id>` as the Keychain service and the secret kind as the
-Keychain account attribute. The mail address is part of the Overlook account ID on both platforms.
+On Linux, keyring managers show the label `Aturmail <what> (<account id>)`. On macOS, Aturmail
+uses `com.atur.aturmail:<account id>` as the Keychain service and the secret kind as the
+Keychain account attribute. The mail address is part of the Aturmail account ID on both platforms.
 The secret value lives in the item's protected data.
 
 ## Secrets
@@ -49,26 +49,26 @@ Lifetime: each item exists from the write until one of the deletions listed. Goo
 end at Google's side: sign-out and removal revoke the grant before the local delete, and a session is
 signed out automatically after 90 days without a refresh (`SESSION_IDLE_LIMIT_MS`) or 180 days after
 sign-in (`SESSION_MAX_AGE_MS`), see `crates/overlook-provider/src/gmail/api.rs:45-51` and `:448-456`.
-Passwords have no expiry inside Overlook; they last until sign-out, removal or replacement.
+Passwords have no expiry inside Aturmail; they last until sign-out, removal or replacement.
 
 Microsoft OAuth tokens end only on this device: Microsoft offers no endpoint for revoking a single
 refresh token. Sign-out and removal first stop every running session of the account from storing
 tokens again (`providers::end_microsoft_sign_ins`, `providers.rs:151-153`). They then end the live
 session (`MicrosoftSession::disconnect`, `crates/overlook-provider/src/microsoft/session.rs:104-109`)
-and delete the item. Settings → Accounts tells the user to remove Overlook's access in their Microsoft
+and delete the item. Settings → Accounts tells the user to remove Aturmail's access in their Microsoft
 account. The 90- and 180-day limits apply as for Google (`crates/overlook-provider/src/oauth.rs`,
 `SESSION_IDLE_LIMIT_MS` and `SESSION_MAX_AGE_MS`). Converting an Outlook.com password account to
 Microsoft sign-in deletes its stored passwords (`account_setup.rs:1028-1030`).
 
 ### The Microsoft app registration
 
-Overlook signs in to Microsoft as a public client. Its application (client) id is public, as in every
+Aturmail signs in to Microsoft as a public client. Its application (client) id is public, as in every
 desktop mail client, and no client secret exists; PKCE protects the authorization code. The id is
 compiled in from `crates/overlook-provider/src/microsoft/microsoft-oauth-client.json`, which holds only
 the client id and an optional tenant (`oauth.rs`, `BUNDLED_CLIENT_JSON`; a packager's
 `OVERLOOK_MICROSOFT_CLIENT_ID` replaces it at build time). An optional
-`microsoft-oauth-client.json` in `~/.config/overlook/` (or `$OVERLOOK_CONFIG_DIR`) can name another:
-`{"client_id": "…", "tenant": "…"}`. Overlook only reads that file, at sign-in
+`microsoft-oauth-client.json` in `~/.config/aturmail/` (or `$OVERLOOK_CONFIG_DIR`) can name another:
+`{"client_id": "…", "tenant": "…"}`. Aturmail only reads that file, at sign-in
 (`crates/overlook-app/src/microsoft_signin.rs:25-48`). It holds nothing secret.
 
 ### The Google OAuth client
@@ -83,8 +83,8 @@ non-confidential for installed apps: it ships inside every copy of the binary, a
 authorization code. Its `Debug` output redacts it all the same.
 
 A `google-oauth-client.json` downloaded from the user's own Google Cloud project, saved in
-`~/.config/overlook/` (or `$OVERLOOK_CONFIG_DIR`), takes the built-in client's place
-(`crates/overlook-app/src/google_signin.rs`, `load_client_config`). Overlook only reads it, at sign-in
+`~/.config/aturmail/` (or `$OVERLOOK_CONFIG_DIR`), takes the built-in client's place
+(`crates/overlook-app/src/google_signin.rs`, `load_client_config`). Aturmail only reads it, at sign-in
 and when it creates a Gmail client (`providers.rs`, `gmail_providers`); it never writes, copies or
 deletes it. File permissions are whatever the user saved it with; owner-only (`chmod 600`) is
 recommended. It is not stored in the keyring.
@@ -95,15 +95,15 @@ The Secret Service on Linux uses the following access rules.
 
 | Party | Access |
 |---|---|
-| The desktop user who owns the session, while the keyring is unlocked | All items, through Overlook or any keyring manager (Seahorse, KWalletManager, `secret-tool`). |
+| The desktop user who owns the session, while the keyring is unlocked | All items, through Aturmail or any keyring manager (Seahorse, KWalletManager, `secret-tool`). |
 | Other processes in that user's session | Can query the Secret Service over the session D-Bus. This is the documented Secret Service model: the keyring trusts the unlocked user session, not individual programs. |
 | Other local users, and the user's processes when the keyring is locked | No access. Items are encrypted at rest by the keyring daemon and the session bus is per user. |
-| Last Refuge or any remote server | No access. Overlook has no server of its own. Google tokens go only to Google; Microsoft tokens go only to Microsoft's sign-in service (`login.microsoftonline.com`) and the account's mail servers (`outlook.office365.com` and Microsoft's SMTP hosts by default); passwords go only to the user's configured mail and CalDAV servers. |
+| Last Refuge or any remote server | No access. Aturmail has no server of its own. Google tokens go only to Google; Microsoft tokens go only to Microsoft's sign-in service (`login.microsoftonline.com`) and the account's mail servers (`outlook.office365.com` and Microsoft's SMTP hosts by default); passwords go only to the user's configured mail and CalDAV servers. |
 
 Released builds (Arch package and tarball) run unsandboxed and use the Secret Service as above.
-A Flatpak manifest exists as a draft (`packaging/ai.lastrefuge.Overlook.yml`) but is not built or
+A Flatpak manifest exists as a draft (`packaging/com.atur.aturmail.yml`) but is not built or
 shipped. In a sandbox `oo7` would use its file backend, encrypted with a key obtained from the Secret
-portal, so only Overlook could open its own items; the draft also allows `org.freedesktop.secrets`,
+portal, so only Aturmail could open its own items; the draft also allows `org.freedesktop.secrets`,
 which `oo7` uses when the portal is missing. That path will be documented when a Flatpak ships.
 
 The macOS preview uses the default local Keychain. macOS applies the keychain's lock state and
@@ -118,17 +118,17 @@ modules use the public functions below.
 
 | Function | Scope |
 |---|---|
-| `save_secret(account, kind, secret)` | One secret kind for one Overlook account |
-| `load_secret(account, kind)` | One secret kind for one Overlook account |
-| `delete_secret(account, kind)` | One secret kind for one Overlook account |
-| `delete_all_secrets(account)` | All secret kinds for one Overlook account |
+| `save_secret(account, kind, secret)` | One secret kind for one Aturmail account |
+| `load_secret(account, kind)` | One secret kind for one Aturmail account |
+| `delete_secret(account, kind)` | One secret kind for one Aturmail account |
+| `delete_all_secrets(account)` | All secret kinds for one Aturmail account |
 | `save_tokens` / `load_tokens` / `delete_tokens` | Wrapper with `kind = oauth-tokens` |
 | `save_password` / `load_password` | Wrapper with a password kind |
 | `save_microsoft_tokens` / `load_microsoft_tokens` | Wrapper with `kind = oauth-tokens:microsoft` |
 
 `delete_all_secrets` is used by sign-out and account removal. The Linux query matches
 `application` and `account` together. The macOS query matches the exact service for that
-Overlook account. Both remove every secret kind for that account, including CalDAV passwords.
+Aturmail account. Both remove every secret kind for that account, including CalDAV passwords.
 
 ## Never stored elsewhere
 
@@ -141,9 +141,9 @@ Overlook account. Both remove every secret kind for that account, including CalD
 
 ## MCP client credentials
 
-MCP grants are separate from the provider credentials above. A profile keeps each grant’s client name, account IDs, write permissions, and token digest in its private `.mcp` directory. Overlook returns the grant token when issuing it. The desktop offers a single clipboard copy of the issued token and omits it from the copied harness configuration. The harness supplies the token in its child process environment. Replacing or revoking a grant takes effect on the next tool call.
+MCP grants are separate from the provider credentials above. A profile keeps each grant’s client name, account IDs, write permissions, and token digest in its private `.mcp` directory. Aturmail returns the grant token when issuing it. The desktop offers a single clipboard copy of the issued token and omits it from the copied harness configuration. The harness supplies the token in its child process environment. Replacing or revoking a grant takes effect on the next tool call.
 
-An HTTP bridge reads an operator-provided configuration file with owner-only permissions. This file holds an Overlook grant token and a separate HTTP bearer or OAuth introspection credential. The bridge uses the grant token only on the private profile socket. OAuth introspection sends the presented access token and introspection credential to the configured HTTPS authorization server. Mail, calendar, and contacts provider credentials stay in the operating system vault. [MCP setup](overlook-mcp.md)
+An HTTP bridge reads an operator-provided configuration file with owner-only permissions. This file holds an Aturmail grant token and a separate HTTP bearer or OAuth introspection credential. The bridge uses the grant token only on the private profile socket. OAuth introspection sends the presented access token and introspection credential to the configured HTTPS authorization server. Mail, calendar, and contacts provider credentials stay in the operating system vault. [MCP setup](overlook-mcp.md)
 
 ## Access logging
 
@@ -156,8 +156,8 @@ level (`credentials.rs:72-74`, called through `audited` at `credentials.rs:88-97
 - `outcome`: `ok`, `not-found` (read only), `keyring-unavailable` or `corrupt`
 - timestamp, added by the log formatter
 
-The secret value is never passed to the audit function. Lines go to stderr and to `overlook.log` in
-the data folder (`~/.local/share/overlook/`), which the release filter keeps. Example:
+The secret value is never passed to the audit function. Lines go to stderr and to `aturmail.log` in
+the data folder (`~/.local/share/aturmail/`), which the release filter keeps. Example:
 
 ```
 2026-10-28T09:14:02.511Z  INFO overlook::vault_audit: keyring access op="read" kind="oauth-tokens" account=gmail:user@example.com outcome="ok"
@@ -168,7 +168,7 @@ Test: `credentials::tests::keyring_access_is_audited_without_secret_material`
 has the expected fields and does not contain the secret. Result on v1.6.1:
 
 ```
-$ cargo test -p overlook --bin overlook credentials::
+$ cargo test -p aturmail --bin overlook credentials::
 test credentials::tests::user_facing_vault_errors_are_constant_and_detail_stays_in_debug_log ... ok
 test credentials::tests::keyring_access_is_audited_without_secret_material ... ok
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 102 filtered out; finished in 0.00s
@@ -176,14 +176,14 @@ test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 102 filtered out; fi
 
 ## Monitoring
 
-The user can watch keyring access from outside Overlook while it runs:
+The user can watch keyring access from outside Aturmail while it runs:
 
 ```
 dbus-monitor --session "interface='org.freedesktop.Secret.Service'" "interface='org.freedesktop.Secret.Item'"
 ```
 
 This shows each `SearchItems`, `GetSecrets`, `CreateItem` and `Delete` call with the calling process's
-bus name. Each call should match an `overlook::vault_audit` line in `overlook.log` with the same time,
+bus name. Each call should match an `overlook::vault_audit` line in `aturmail.log` with the same time,
 operation and kind. Calls with no matching audit line come from another program in the session.
 
 A dated capture of both, taken during sign-in, sync and sign-out with a test account, is attached

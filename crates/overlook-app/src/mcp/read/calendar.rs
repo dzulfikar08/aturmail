@@ -39,7 +39,7 @@ pub(super) fn tools() -> Vec<ReadTool> {
     });
     list["calendar_id"] = json!({
         "type": "string", "maxLength": MAX_ID,
-        "description": "Opaque calendar ID. Omit to include all cached calendars, including calendars hidden in Overlook."
+        "description": "Opaque calendar ID. Omit to include all cached calendars, including calendars hidden in Aturmail."
     });
     let mut events = list.clone();
     events["query"] = json!({

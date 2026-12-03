@@ -1,4 +1,4 @@
-//! Overlook — a clear view of what matters.
+//! Aturmail — all your mail, in order.
 
 mod assets;
 mod autostart;
@@ -41,7 +41,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use tracing::info;
 
-pub const APP_ID: &str = "ai.lastrefuge.Overlook";
+pub const APP_ID: &str = "com.atur.aturmail";
 
 static INBOX_LIMIT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(100);
 
@@ -67,7 +67,7 @@ fn data_dir() -> PathBuf {
 }
 
 fn default_data_dir() -> PathBuf {
-    directories::ProjectDirs::from("ai", "Last Refuge", "Overlook")
+    directories::ProjectDirs::from("com", "Atur", "Aturmail")
         .map(|d| d.data_dir().to_path_buf())
         .unwrap_or_else(|| PathBuf::from(".overlook"))
 }
@@ -111,7 +111,7 @@ fn open_store(dir: &std::path::Path) -> anyhow::Result<(Arc<Store>, Vec<Account>
     }
     if prefs.time_zone.is_none() {
         // Retain the last accepted zone until the first background check asks
-        // about a system change that occurred while Overlook was closed.
+        // about a system change that occurred while Aturmail was closed.
         if let Some(previous) = store.calendar_time_zone()?.and_then(overlook_core::tz::DetectedZone::new) {
             overlook_core::tz::update_system_zone(previous);
         }
@@ -125,14 +125,14 @@ fn open_store(dir: &std::path::Path) -> anyhow::Result<(Arc<Store>, Vec<Account>
     Ok((Arc::new(store), accounts))
 }
 
-/// Logs to stderr and to `overlook.log` in the data folder (the previous log is kept as
-/// `overlook.log.old` once it passes 4 MiB), so problems can be traced after the fact.
+/// Logs to stderr and to `aturmail.log` in the data folder (the previous log is kept as
+/// `aturmail.log.old` once it passes 4 MiB), so problems can be traced after the fact.
 fn init_logging() {
     use tracing_subscriber::layer::SubscriberExt;
     use tracing_subscriber::util::SubscriberInitExt;
     use tracing_subscriber::Layer;
     let filter = log_filter;
-    let path = data_dir().join("overlook.log");
+    let path = data_dir().join("aturmail.log");
     if std::fs::metadata(&path).is_ok_and(|m| m.len() > 4 * 1024 * 1024) {
         let _ = std::fs::rename(&path, path.with_extension("log.old"));
     }
@@ -163,7 +163,7 @@ fn open_private_log(path: &std::path::Path) -> std::io::Result<std::fs::File> {
     Ok(file)
 }
 
-/// Release builds log Overlook's own targets at info and ignore `RUST_LOG`, so verbose
+/// Release builds log Aturmail's own targets at info and ignore `RUST_LOG`, so verbose
 /// diagnostics (`overlook::diag` and other debug/trace events) cannot be switched on in
 /// production. Development builds honour `RUST_LOG` for troubleshooting.
 fn log_filter() -> tracing_subscriber::EnvFilter {
@@ -190,7 +190,7 @@ fn install_panic_hook() {
     }));
 }
 
-const PANIC_NOTICE: &str = "Overlook hit an internal error. Details were written to overlook.log in the data folder.";
+const PANIC_NOTICE: &str = "Aturmail hit an internal error. Details were written to aturmail.log in the data folder.";
 
 /// Protocol and vault diagnostics can contain wire bytes or secrets. An RUST_LOG
 /// override must never enable them in either the file log or stderr.
@@ -218,7 +218,7 @@ mod security_tests {
         let dir = std::env::temp_dir().join(format!("overlook-log-perms-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o755)).unwrap();
-        let log = dir.join("overlook.log");
+        let log = dir.join("aturmail.log");
         std::fs::write(&log, b"older entry\n").unwrap();
         std::fs::set_permissions(&log, std::fs::Permissions::from_mode(0o644)).unwrap();
         super::restrict_to_owner(&dir);
@@ -284,7 +284,7 @@ fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.first().is_some_and(|arg| arg == "mcp") {
         if let Err(error) = mcp::run(&args[1..]) {
-            eprintln!("Overlook MCP: {error:#}");
+            eprintln!("Aturmail MCP: {error:#}");
             std::process::exit(1);
         }
         return;
@@ -296,17 +296,17 @@ fn main() {
         return;
     }
     if args.iter().any(|a| a == "--version" || a == "-V") {
-        println!("overlook {}", env!("CARGO_PKG_VERSION"));
+        println!("aturmail {}", env!("CARGO_PKG_VERSION"));
         return;
     }
     if args.iter().any(|a| a == "--help" || a == "-h") {
-        println!("Overlook {} — a clear view of what matters.\n\nUsage: overlook [mailto:…] [--background] [--reminders] [--quit] [--reload-theme] [--version] [--help]\n       overlook mcp --help\n\n  --background  start without a window when \"Keep running when the window is closed\" is on\n                (otherwise open it); does nothing if Overlook is already running\n  --reminders   open the calendar reminders window\n  --quit        quit the running Overlook\n\nEnvironment:\n  OVERLOOK_DATA_DIR      profile directory (default ~/.local/share/overlook)\n  OVERLOOK_CONFIG_DIR    directory for an optional google-oauth-client.json or\n                         microsoft-oauth-client.json of your own (default ~/.config/overlook)\n  OVERLOOK_SIGN_IN=gmail start the Google sign-in at launch (microsoft / icloud / yahoo / aol /
+        println!("Aturmail {} — all your mail, in order.\n\nUsage: aturmail [mailto:…] [--background] [--reminders] [--quit] [--reload-theme] [--version] [--help]\n       aturmail mcp --help\n\n  --background  start without a window when \"Keep running when the window is closed\" is on\n                (otherwise open it); does nothing if Aturmail is already running\n  --reminders   open the calendar reminders window\n  --quit        quit the running Aturmail\n\nEnvironment:\n  OVERLOOK_DATA_DIR      profile directory (default ~/.local/share/aturmail)\n  OVERLOOK_CONFIG_DIR    directory for an optional google-oauth-client.json or\n                         microsoft-oauth-client.json of your own (default ~/.config/aturmail)\n  OVERLOOK_SIGN_IN=gmail start the Google sign-in at launch (microsoft / icloud / yahoo / aol /
                          fastmail / proton / imap / pop3: open that account setup)\n  OVERLOOK_BROWSER_BIN  compatible Chromium executable (default PATH discovery){}", env!("CARGO_PKG_VERSION"), if cfg!(debug_assertions) { "\n  RUST_LOG=overlook=debug tracing output (development builds only)" } else { "" });
         return;
     }
     if args.iter().any(|a| a == "--quit") {
         if !single_instance::send(single_instance::QUIT) {
-            eprintln!("Overlook isn't running.");
+            eprintln!("Aturmail isn't running.");
         }
         return;
     }
@@ -322,7 +322,7 @@ fn main() {
         Ok(Some(owner)) => owner,
         Ok(None) => return,
         Err(error) => {
-            eprintln!("Overlook could not claim its profile: {error}");
+            eprintln!("Aturmail could not claim its profile: {error}");
             std::process::exit(1);
         }
     };
@@ -332,7 +332,7 @@ fn main() {
     let (store, _accounts) = match open_store(owner.profile()) {
         Ok(v) => v,
         Err(e) => {
-            eprintln!("Overlook could not open its local database: {e}");
+            eprintln!("Aturmail could not open its local database: {e}");
             drop(owner);
             std::process::exit(1);
         }

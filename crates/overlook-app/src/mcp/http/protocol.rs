@@ -159,7 +159,7 @@ fn validate_modern_headers(
         (None, None) => Ok(()),
         _ => Err(mismatch()),
     }
-    // No Overlook tool schema defines x-mcp-header properties.
+    // No Aturmail tool schema defines x-mcp-header properties.
 }
 
 fn header_name_matches(header: &str, expected: &str) -> bool {

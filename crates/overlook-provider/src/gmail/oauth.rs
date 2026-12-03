@@ -310,7 +310,7 @@ mod tests {
         fn flush(&mut self) -> std::io::Result<()> { Ok(()) }
     }
 
-    /// The token exchange is Overlook's credential-submission step (the password itself goes
+    /// The token exchange is Aturmail's credential-submission step (the password itself goes
     /// to Google in the browser). Its log lines must show the exchange without any value.
     #[test]
     fn token_exchange_logs_shape_without_credentials() {
@@ -354,7 +354,7 @@ mod tests {
 
     #[test]
     fn parses_google_client_json() {
-        let json = r#"{"installed":{"client_id":"123-abc.apps.googleusercontent.com","project_id":"overlook","client_secret":"GOCSPX-x","redirect_uris":["http://localhost"]}}"#;
+        let json = r#"{"installed":{"client_id":"123-abc.apps.googleusercontent.com","project_id":"aturmail","client_secret":"GOCSPX-x","redirect_uris":["http://localhost"]}}"#;
         let cfg = ClientConfig::from_google_json(json).unwrap();
         assert_eq!(cfg.client_id, "123-abc.apps.googleusercontent.com");
         assert_eq!(cfg.client_secret.as_deref(), Some("GOCSPX-x"));

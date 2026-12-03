@@ -1,4 +1,4 @@
-//! Overlook's built-in themes. Light uses the Soft stone palette.
+//! Aturmail's built-in themes. Light uses the Soft stone palette.
 //!
 //! `Palette` holds the semantic tokens the custom mail views paint with. The same values are
 //! projected onto the component library's theme so inputs, menus, buttons, and scrollbars
@@ -411,7 +411,7 @@ pub fn current_fonts(cx: &App) -> overlook_core::FontPrefs {
 fn component_theme(theme: ResolvedTheme, fonts: &overlook_core::FontPrefs) -> ThemeConfig {
     let mode = if theme.is_dark() { "dark" } else { "light" };
     let mut cfg = serde_json::json!({
-        "name": format!("Overlook {theme:?}"),
+        "name": format!("Aturmail {theme:?}"),
         "mode": mode,
         "font.family": fonts.effective_ui_family(),
         "font.size": fonts.clamped_ui_size(),
@@ -512,7 +512,7 @@ pub fn system_appearance(appearance: WindowAppearance) -> SystemAppearance {
 /// Resolves and applies the stored preference against the current system appearance.
 /// Follow system uses the desktop theme's colors when they can be read, and the desktop's
 /// light/dark appearance otherwise. The colors are re-read on every call (at launch, on an
-/// appearance change, and when Omarchy's theme-set hook runs `overlook --reload-theme`); a
+/// appearance change, and when Omarchy's theme-set hook runs `aturmail --reload-theme`); a
 /// changed desktop theme is applied, an unchanged one is not.
 pub fn apply_preference(pref: AppearancePreference, system: SystemAppearance, cx: &mut App) -> ResolvedTheme {
     let desktop_changed = refresh_desktop_colors();
@@ -542,13 +542,13 @@ fn omarchy_theme_dirs() -> Vec<std::path::PathBuf> {
     [state, config].into_iter().flatten().map(|base| base.join("omarchy/current/theme")).collect()
 }
 
-/// Marks the hook as Overlook's, so it is only ever rewritten by Overlook.
-const HOOK_MARKER: &str = "# Installed by Overlook";
+/// Marks the hook as Aturmail's, so it is only ever rewritten by Aturmail.
+const HOOK_MARKER: &str = "# Installed by Aturmail";
 
-/// Installs `~/.config/omarchy/hooks/theme-set.d/overlook`, which Omarchy runs after every
-/// theme switch, so a running Overlook following the system picks the new colors up at once.
+/// Installs `~/.config/omarchy/hooks/theme-set.d/aturmail`, which Omarchy runs after every
+/// theme switch, so a running Aturmail following the system picks the new colors up at once.
 /// Only on Omarchy (the hooks folder exists). The hook prefers `overlook` on PATH and falls
-/// back to this executable; an existing hook is rewritten only when it is Overlook's and its
+/// back to this executable; an existing hook is rewritten only when it is Aturmail's and its
 /// fallback no longer exists, so a development build and the installed one never take turns.
 pub fn install_omarchy_hook() {
     let Some(config) = std::env::var_os("XDG_CONFIG_HOME").map(std::path::PathBuf::from).or_else(|| std::env::var_os("HOME").map(|h| std::path::PathBuf::from(h).join(".config"))) else { return };
@@ -561,7 +561,7 @@ fn install_hook_in(config: &std::path::Path, exe: &std::path::Path) {
     if !hooks.is_dir() {
         return;
     }
-    let path = hooks.join("theme-set.d/overlook");
+    let path = hooks.join("theme-set.d/aturmail");
     if let Ok(existing) = std::fs::read_to_string(&path) {
         let fallback_alive = existing.lines().find_map(|l| l.strip_prefix("fallback=")).is_some_and(|f| std::path::Path::new(f.trim_matches('\'')).is_file());
         if !existing.starts_with(&format!("#!/bin/bash\n{HOOK_MARKER}")) || fallback_alive {
@@ -569,9 +569,9 @@ fn install_hook_in(config: &std::path::Path, exe: &std::path::Path) {
         }
     }
     let script = format!(
-        "#!/bin/bash\n{HOOK_MARKER}: a running Overlook re-reads the Omarchy theme colors.\n\
+        "#!/bin/bash\n{HOOK_MARKER}: a running Aturmail re-reads the Omarchy theme colors.\n\
 fallback='{}'\n\
-if command -v overlook >/dev/null; then\n  overlook --reload-theme\nelif [[ -x $fallback ]]; then\n  \"$fallback\" --reload-theme\nfi\nexit 0\n",
+if command -v aturmail >/dev/null; then\n  aturmail --reload-theme\nelif [[ -x $fallback ]]; then\n  \"$fallback\" --reload-theme\nfi\nexit 0\n",
         exe.display()
     );
     let written = std::fs::create_dir_all(path.parent().expect("hook folder")).and_then(|_| std::fs::write(&path, script));
@@ -815,8 +815,8 @@ magenta = "#ad8ee6"
         std::fs::write(&fake, "#!/bin/bash\necho \"called $1\"\n").unwrap();
         std::fs::set_permissions(&fake, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
         install_hook_in(&dir, &fake);
-        let hook = dir.join("omarchy/hooks/theme-set.d/overlook");
-        // Never find an installed Overlook: older versions treat --reload-theme as an
+        let hook = dir.join("omarchy/hooks/theme-set.d/aturmail");
+        // Never find an installed Aturmail: older versions treat --reload-theme as an
         // ordinary launch, which would open the real profile and leave this test waiting.
         let out = std::process::Command::new("/bin/bash").arg(&hook).env("PATH", &dir).output().unwrap();
         assert!(out.status.success());

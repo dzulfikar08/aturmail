@@ -35,7 +35,7 @@ impl ShortcutPreset {
 /// Scope in which a keyboard shortcut fires.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum ShortcutContext {
-    /// Fires anywhere in the Overlook window (only used for modified or function keys;
+    /// Fires anywhere in the Aturmail window (only used for modified or function keys;
     /// single-key bindings are automatically scoped to `MessageList` so they never
     /// hijack typing in search, composer, event editor, or settings).
     Window,
@@ -68,7 +68,7 @@ impl ShortcutContext {
     }
 }
 
-/// Keys Overlook binds itself, which no shortcut can take in an overlapping context:
+/// Keys Aturmail binds itself, which no shortcut can take in an overlapping context:
 /// composer formatting anywhere in the window, extending the selection in the message list,
 /// and moving between events in the calendar. The app's keymap binds exactly these.
 pub const FIXED_SHORTCUTS: &[(&str, ShortcutContext, &str)] = &[
@@ -122,7 +122,7 @@ impl ShortcutCategory {
     }
 }
 
-/// Every customizable keyboard action in Overlook.
+/// Every customizable keyboard action in Aturmail.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum ShortcutAction {
@@ -243,7 +243,7 @@ impl ShortcutAction {
             Self::SwitchToCalendar => "Go to Calendar",
             Self::SwitchToContacts => "Go to Contacts",
             Self::OpenSettings => "Settings",
-            Self::Quit => "Quit Overlook",
+            Self::Quit => "Quit Aturmail",
             Self::NewEvent => "New event",
             Self::SaveCalendarEvent => "Save event",
             Self::CalendarToday => "Jump to Today",
@@ -352,7 +352,7 @@ impl ShortcutAction {
     /// Primary default keystroke for `preset`.
     pub const fn default_binding(self, preset: ShortcutPreset) -> &'static str {
         match (preset, self) {
-            // Mail — Outlook defaults preserve every existing Overlook binding verbatim.
+            // Mail — Outlook defaults preserve every existing Aturmail binding verbatim.
             (ShortcutPreset::Outlook, Self::Compose) => "ctrl-n",
             (ShortcutPreset::Gmail, Self::Compose) => "c",
 
@@ -480,7 +480,7 @@ pub struct ShortcutConflict {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ShortcutSetError {
     Invalid(ShortcutError),
-    /// The key is one Overlook binds itself in that context.
+    /// The key is one Aturmail binds itself in that context.
     Fixed {
         keystroke: String,
         used_for: &'static str,
@@ -554,7 +554,7 @@ impl ShortcutPrefs {
     }
 
     /// Switches the active preset and drops any override that happens to match the new preset's
-    /// default. An override whose key the new preset gives another action (or that Overlook
+    /// default. An override whose key the new preset gives another action (or that Aturmail
     /// binds itself) is dropped too, so both never fire on one key: those actions go back to the
     /// preset's key, and are returned with the key they had.
     pub fn set_preset(&mut self, preset: ShortcutPreset) -> Vec<(ShortcutAction, String)> {
@@ -772,7 +772,7 @@ pub fn effective_context_for(action: ShortcutAction, keystroke: &str) -> Shortcu
     }
 }
 
-/// Normalizes a user-supplied or serialized keystroke into Overlook's canonical GPUI format
+/// Normalizes a user-supplied or serialized keystroke into Aturmail's canonical GPUI format
 /// (e.g. `"Ctrl+Shift+R"` -> `"ctrl-shift-r"`, `"Del"` -> `"delete"`, `"#"` -> `"#"`).
 pub fn normalize_keystroke(raw: &str) -> Result<String, ShortcutError> {
     let parsed = parse_keystroke(raw)?;
@@ -968,7 +968,7 @@ pub fn keystrokes_conflict(a: &str, b: &str) -> bool {
     conflict_equivalence_key(a) == conflict_equivalence_key(b)
 }
 
-/// Formats a normalized (or raw) keystroke into Overlook's human-readable hint string.
+/// Formats a normalized (or raw) keystroke into Aturmail's human-readable hint string.
 ///
 /// Examples:
 /// - `"ctrl-n"` -> `"Ctrl N"`
@@ -1078,7 +1078,7 @@ mod tests {
             preset: ShortcutPreset::Gmail,
             overrides: BTreeMap::new(),
         };
-        // Reused Overlook/Gmail keys
+        // Reused Aturmail/Gmail keys
         assert_eq!(prefs.binding(ShortcutAction::NextConversation), "j");
         assert_eq!(prefs.binding(ShortcutAction::PrevConversation), "k");
         assert_eq!(prefs.binding(ShortcutAction::Archive), "e");

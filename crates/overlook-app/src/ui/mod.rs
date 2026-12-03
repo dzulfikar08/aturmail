@@ -435,14 +435,14 @@ pub(crate) fn ui_px(px_at_default: f32) -> Rems {
 }
 
 /// Hands a received attachment to the desktop, except programs and scripts: those are
-/// never launched from Overlook (saving them is still possible). Downloaded files are
+/// never launched from Aturmail (saving them is still possible). Downloaded files are
 /// written without the executable bit.
 pub(super) fn open_received_attachment(path: &std::path::Path, filename: &str, window: &mut Window, cx: &mut App) {
     use overlook_core::attachment_policy::{blocked_extension, is_executable_content};
     let head = std::fs::File::open(path).and_then(|mut f| { use std::io::Read; let mut buf = vec![0; 512]; let n = f.read(&mut buf)?; buf.truncate(n); Ok(buf) }).unwrap_or_default();
     if blocked_extension(filename).is_some() || is_executable_content(&head) {
         tracing::info!(target: "overlook::attachments", "refused to open a received program or script");
-        crate::ui::toast(window, cx, crate::notify::Level::Warning, "This attachment is a program or script, so Overlook won’t open it. Use Save as… only if you trust the sender.");
+        crate::ui::toast(window, cx, crate::notify::Level::Warning, "This attachment is a program or script, so Aturmail won’t open it. Use Save as… only if you trust the sender.");
         return;
     }
     cx.open_with_system(path);
@@ -1034,7 +1034,7 @@ impl MailWindow {
             } else if message_owner.is_some() {
                 "Message"
             } else {
-                "Overlook"
+                "Aturmail"
             });
         }
         let detached = composer_owner.is_some() || folder_owner.is_some() || message_owner.is_some();
@@ -1922,7 +1922,7 @@ impl MailWindow {
         self.account_servers.get(account).and_then(|s| s.as_ref()).and_then(|s| s.oauth)
     }
 
-    /// The service mark of `account`: its logo, or Overlook's IMAP, POP3 or own mark.
+    /// The service mark of `account`: its logo, or Aturmail's IMAP, POP3 or own mark.
     /// Derived from cached server metadata without querying SQLite in render paths.
     pub(crate) fn account_mark(&self, account: &Account) -> account_mark::AccountMark {
         if let Some(mark) = self.account_marks.borrow().get(&account.id) {
@@ -2252,7 +2252,7 @@ impl MailWindow {
                 this.update.phase = UpdatePhase::Idle;
                 match result {
                     Ok(release) if updater::is_newer(&release.version, updater::CURRENT_VERSION) => {
-                        this.update.last_result = Some(format!("Overlook {} is available.", release.version));
+                        this.update.last_result = Some(format!("Aturmail {} is available.", release.version));
                         this.update.latest = Some(release);
                         if manual {
                             this.update.dismissed = None;
@@ -2262,7 +2262,7 @@ impl MailWindow {
                         this.update.latest = None;
                         this.update.last_result = Some(format!("You have the latest version ({}).", release.version));
                         if manual {
-                            crate::ui::toast(window, cx, crate::notify::Level::Success, format!("You’re up to date. Overlook {} is the latest version.", updater::CURRENT_VERSION));
+                            crate::ui::toast(window, cx, crate::notify::Level::Success, format!("You’re up to date. Aturmail {} is the latest version.", updater::CURRENT_VERSION));
                         }
                     }
                     Err(e) => {
@@ -2309,7 +2309,7 @@ impl MailWindow {
         let Some(asset) = asset else {
             self.update.phase = UpdatePhase::Failed(match &install {
                 InstallKind::Development => "This is a development build: pull the repository and rebuild.".into(),
-                InstallKind::Unknown(p) => format!("Overlook at {} cannot update itself. Run the installer again.", p.display()),
+                InstallKind::Unknown(p) => format!("Aturmail at {} cannot update itself. Run the installer again.", p.display()),
                 _ => "This release has no package for your installation. Run the installer again.".into(),
             });
             cx.notify();
@@ -2367,7 +2367,7 @@ impl MailWindow {
                     Err(e) => UpdatePhase::Failed(e),
                 };
                 if this.update.phase == UpdatePhase::ReadyToRestart {
-                    crate::ui::toast(window, cx, crate::notify::Level::Success, "Update installed. Restart Overlook to finish.");
+                    crate::ui::toast(window, cx, crate::notify::Level::Success, "Update installed. Restart Aturmail to finish.");
                 }
                 cx.notify();
             });
@@ -2458,7 +2458,7 @@ impl MailWindow {
         cx.spawn_in(window, async move |this, cx| {
             let outcome = spawn_blocking_io(move || {
                 credentials::save_tokens(&bg_account.id, &tokens)
-                    .map_err(|e| format!("{e} Overlook cannot keep you signed in without it."))?;
+                    .map_err(|e| format!("{e} Aturmail cannot keep you signed in without it."))?;
                 providers::gmail_providers(&bg_account, tokens)
             })
             .await
@@ -3158,7 +3158,7 @@ impl MailWindow {
             return;
         }
         if attachment.is_pdf() && downloaded.is_some() {
-            crate::ui::toast(window, cx, crate::notify::Level::Info, "Install poppler (pdftoppm) to preview PDFs inside Overlook.");
+            crate::ui::toast(window, cx, crate::notify::Level::Info, "Install poppler (pdftoppm) to preview PDFs inside Aturmail.");
         }
         if let Some(path) = downloaded {
             open_received_attachment(&path, &attachment.filename, window, cx);
@@ -5144,7 +5144,7 @@ impl MailWindow {
                         window,
                         cx,
                         crate::notify::Level::Warning,
-                        format!("The connection dropped while sending “{subject}”. Overlook will check whether it arrived before trying again."),
+                        format!("The connection dropped while sending “{subject}”. Aturmail will check whether it arrived before trying again."),
                     );
                 }
                 for what in &outcome.failed {
@@ -5882,13 +5882,13 @@ impl MailWindow {
         let version = release.version.clone();
         let url = release.html_url.clone();
         let (text, color): (String, Hsla) = match &self.update.phase {
-            UpdatePhase::Idle | UpdatePhase::Checking => (format!("Overlook {version} is available."), p.accent),
+            UpdatePhase::Idle | UpdatePhase::Checking => (format!("Aturmail {version} is available."), p.accent),
             UpdatePhase::Downloading => {
                 let pct = self.update.progress.as_ref().and_then(|p| p.fraction()).map(|f| format!(" {:.0}%", f * 100.)).unwrap_or_default();
-                (format!("Downloading Overlook {version}…{pct}"), p.accent)
+                (format!("Downloading Aturmail {version}…{pct}"), p.accent)
             }
-            UpdatePhase::ReadyToRestart => (format!("Overlook {version} is installed. Restart to start using it."), p.success),
-            UpdatePhase::TerminalOpened => ("Finish the update in the terminal window, then restart Overlook.".into(), p.accent),
+            UpdatePhase::ReadyToRestart => (format!("Aturmail {version} is installed. Restart to start using it."), p.success),
+            UpdatePhase::TerminalOpened => ("Finish the update in the terminal window, then restart Aturmail.".into(), p.accent),
             UpdatePhase::Failed(e) => (e.clone(), p.warning),
         };
         let phase = self.update.phase.clone();
@@ -5917,7 +5917,7 @@ impl MailWindow {
                         .child(Button::new("update-later").ghost().small().label("Later").on_click(cx.listener(|this, _, _w, cx| this.dismiss_update(cx))))
                 })
                 .when(matches!(phase, UpdatePhase::ReadyToRestart | UpdatePhase::TerminalOpened), |row| {
-                    row.child(Button::new("update-restart").primary().small().label("Restart Overlook").on_click(|_, _, _| updater::restart()))
+                    row.child(Button::new("update-restart").primary().small().label("Restart Aturmail").on_click(|_, _, _| updater::restart()))
                 }),
         )
     }
@@ -5926,7 +5926,7 @@ impl MailWindow {
     fn render_banner(&self, cx: &mut Context<Self>) -> Option<impl IntoElement> {
         let p = *cx.palette();
         let (icon_name, text, action, color): (&str, String, Option<(&str, bool)>, Hsla) = if let Some(signin) = &self.signin {
-            ("globe", format!("Finish signing in to {} in your browser. Overlook is waiting for the sign-in to complete.", signin.issuer), Some(("Cancel", false)), p.accent)
+            ("globe", format!("Finish signing in to {} in your browser. Aturmail is waiting for the sign-in to complete.", signin.issuer), Some(("Cancel", false)), p.accent)
         } else if let Some(reason) = self.active_issue() {
             ("key-round", reason.clone(), Some((self.sign_in_again_label(), true)), p.warning)
         } else {
@@ -6107,16 +6107,12 @@ fn free_file_name(dir: &std::path::Path, name: &str, taken: &mut HashSet<PathBuf
 /// Crisp at any scale, unlike a downscaled bitmap.
 /// The mark and wordmark at the left of the title bar.
 fn brand_tile(size: f32) -> impl IntoElement {
-    let midnight: Hsla = Rgba::from(gpui_kit::rgb(0x101C24)).into();
-    let ivory: Hsla = Rgba::from(gpui_kit::rgb(0xF0EBDD)).into();
-    let amber: Hsla = Rgba::from(gpui_kit::rgb(0xFF9D32)).into();
-    // Geometry from branding/assets/overlook-app-icon.svg (128-unit canvas): the mark is
+    let midnight: Hsla = Rgba::from(gpui_kit::rgb(0x2A63E0)).into();
+    let ivory: Hsla = Rgba::from(gpui_kit::rgb(0xFFFFFF)).into();
+    // Geometry from branding/aturmail/aturmail-app-icon.svg (128-unit canvas): the mark is
     // inset 10 units and scaled .84375; the beacon sits at (79, 42) with radius 5.
     let inset = size * 10. / 128.;
     let mark = size * 108. / 128.;
-    let dot = size * 10. * 0.84375 / 128.;
-    let dot_cx = inset + mark * 79. / 128.;
-    let dot_cy = inset + mark * 42. / 128.;
     div()
         .relative()
         .flex_none()
@@ -6124,7 +6120,6 @@ fn brand_tile(size: f32) -> impl IntoElement {
         .rounded(px(size * 28. / 128.))
         .bg(midnight)
         .child(svg().path("overlook/symbolic.svg").absolute().left(px(inset)).top(px(inset)).size(px(mark)).text_color(ivory))
-        .child(div().absolute().left(px(dot_cx - dot / 2.)).top(px(dot_cy - dot / 2.)).size(px(dot)).rounded_full().bg(amber))
 }
 
 impl Focusable for MailWindow {

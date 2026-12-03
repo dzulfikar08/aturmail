@@ -300,7 +300,7 @@ fn canonical_profile(profile: &Path) -> anyhow::Result<PathBuf> {
 fn runtime_dir() -> PathBuf {
     // A fixed, short path fits macOS's sockaddr_un even for long profile names
     // and lets independently launched app and CLI processes find one another.
-    PathBuf::from(format!("/tmp/overlook-mcp-{}", uid()))
+    PathBuf::from(format!("/tmp/aturmail-mcp-{}", uid()))
 }
 
 fn socket_path(profile: &Path, dir: &Path) -> PathBuf {

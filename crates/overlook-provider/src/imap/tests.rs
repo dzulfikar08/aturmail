@@ -1180,7 +1180,7 @@ fn idle_ends_on_servers_without_it_or_with_a_refused_login() {
 /// The write path against a real server, for the interoperability matrix. Same variables as
 /// [`real_imap_server_round_trip`]; run with
 /// `cargo test -p overlook-provider real_imap_server_write -- --ignored --nocapture`.
-/// Everything happens in a folder of its own (`Overlook-Test-<pid>`), created and deleted
+/// Everything happens in a folder of its own (`Aturmail-Test-<pid>`), created and deleted
 /// here: a message is appended to it with a raw session, then the provider lists the new
 /// folder, downloads the message, stars it, marks it read, moves it to Trash and expunges
 /// it there, and the folder is deleted. Nothing else in the account is touched.
@@ -1198,15 +1198,15 @@ fn real_imap_server_write_round_trip() {
     let p = ImapProvider::new(servers, password.clone()).with_inbox_limit(20);
     let acct = Account { id: AccountId(format!("imap:{user}")), provider: ProviderKind::Imap, display_name: user.clone(), email: user, created_at: 0 };
     let pid = std::process::id();
-    let rfc_id = format!("<write-test-{pid}@overlook.lastrefuge.ai>");
+    let rfc_id = format!("<write-test-{pid}@aturmail.diatur.com>");
 
     // A raw session plays "another client": it makes the scratch folder and a message in it.
     let mut other = connection::connect(&endpoint, &password.clone().into(), Duration::from_secs(30)).unwrap();
     let delimiter = other.list(Some(""), Some("")).ok().and_then(|names| names.iter().next().and_then(|n| n.delimiter().map(str::to_owned))).unwrap_or_else(|| "/".into());
     let prefix = if other.list(Some(""), Some("*")).map(|names| names.iter().all(|n| n.name() == "INBOX" || n.name().starts_with(&format!("INBOX{delimiter}")))).unwrap_or(false) { format!("INBOX{delimiter}") } else { String::new() };
-    let scratch = format!("{prefix}Overlook-Test-{pid}");
+    let scratch = format!("{prefix}Aturmail-Test-{pid}");
     other.create(&scratch).unwrap();
-    let raw = format!("From: Overlook test <test@overlook.lastrefuge.ai>\r\nTo: {}\r\nSubject: Overlook IMAP write test {pid}\r\nMessage-ID: {rfc_id}\r\nDate: Wed, 15 Oct 2026 12:00:00 +0000\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nThis message exists only for Overlook's write-path test and is deleted by it.\r\n", acct.email);
+    let raw = format!("From: Aturmail test <test@aturmail.diatur.com>\r\nTo: {}\r\nSubject: Aturmail IMAP write test {pid}\r\nMessage-ID: {rfc_id}\r\nDate: Wed, 15 Oct 2026 12:00:00 +0000\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nThis message exists only for Aturmail's write-path test and is deleted by it.\r\n", acct.email);
     other.append(&scratch, raw.as_bytes()).finish().unwrap();
     eprintln!("created {scratch:?} with one message");
 

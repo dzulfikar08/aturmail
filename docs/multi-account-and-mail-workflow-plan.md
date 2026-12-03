@@ -1,6 +1,6 @@
 # Multi-account and mail workflow plan
 
-BitcoinGrower tried Overlook 2.1.0 with multiple Google accounts and asked for a combined inbox, working account switching, a combined calendar view, Gmail shortcuts, email snooze, and read receipts. The proposed first milestone is account switching and **All Inboxes**. Email snooze comes next because it is a workflow they still use in Spark. [Overlook 2.1.0 release thread](https://x.com/jasona/status/2124551341498609724)
+BitcoinGrower tried Aturmail 2.1.0 with multiple Google accounts and asked for a combined inbox, working account switching, a combined calendar view, Gmail shortcuts, email snooze, and read receipts. The proposed first milestone is account switching and **All Inboxes**. Email snooze comes next because it is a workflow they still use in Spark. [Aturmail 2.1.0 release thread](https://x.com/jasona/status/2124551341498609724)
 
 ## 1. Make account switching explicit
 
@@ -16,7 +16,7 @@ Add an opt-in **All Inboxes** entry in the Mail sidebar. Show conversations from
 
 ## 3. Add email snooze
 
-Add **Snooze** to a conversation with presets and a custom date and time. A snoozed conversation leaves Overlook's inbox views and appears under **Snoozed**, where the user can change the time or cancel it. It returns to the inbox when due or when a new inbound reply arrives. Start with snoozes stored on the device. Treat cross-device sync as a separate product decision. [Email snooze feedback](https://x.com/BitcoinGrower/status/2124983920345383080) · [Spark snooze behavior](https://sparkmailapp.com/help/tips-tricks/snooze-emails)
+Add **Snooze** to a conversation with presets and a custom date and time. A snoozed conversation leaves Aturmail's inbox views and appears under **Snoozed**, where the user can change the time or cancel it. It returns to the inbox when due or when a new inbound reply arrives. Start with snoozes stored on the device. Treat cross-device sync as a separate product decision. [Email snooze feedback](https://x.com/BitcoinGrower/status/2124983920345383080) · [Spark snooze behavior](https://sparkmailapp.com/help/tips-tricks/snooze-emails)
 
 **Acceptance.** A snooze applies to the correct account and survives restart. A conversation returns once at the deadline or on a new reply. Cancelling immediately returns it, and rescheduling uses the new time. Verify that reconnecting and syncing a conversation does not resurrect an expired snooze or mistake an existing reply for a new one.
 

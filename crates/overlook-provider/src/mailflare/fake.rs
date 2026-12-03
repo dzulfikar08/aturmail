@@ -1,5 +1,5 @@
 //! A small in-process Mailflare server on loopback HTTP for tests: one mailbox, the
-//! `/api/v1` endpoints Overlook uses, a change feed with tombstones, and the realtime
+//! `/api/v1` endpoints Aturmail uses, a change feed with tombstones, and the realtime
 //! WebSocket. It is not a reference implementation; it keeps just enough state to check the
 //! provider's requests and their effects.
 

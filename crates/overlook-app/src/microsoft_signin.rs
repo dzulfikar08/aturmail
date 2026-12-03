@@ -2,7 +2,7 @@
 //! `http://localhost:PORT` ([`crate::loopback`]).
 //!
 //! The app registration is Last Refuge's, compiled in ([`ClientConfig::built_in`]), unless
-//! `~/.config/overlook/microsoft-oauth-client.json` names another:
+//! `~/.config/aturmail/microsoft-oauth-client.json` names another:
 //! `{"client_id": "…", "tenant": "common"}`. Either way there is no secret to keep.
 
 use crate::loopback::{self, Redirect};
@@ -20,15 +20,15 @@ pub const CONFIG_FILE: &str = "microsoft-oauth-client.json";
 
 /// Shown when the browser comes back without a sign-in. The redirect's own error is never
 /// shown: it is untrusted input.
-pub const DECLINED_WORDING: &str = "Microsoft sign-in was cancelled. If your organization manages this account, an administrator may need to approve Overlook first.";
+pub const DECLINED_WORDING: &str = "Microsoft sign-in was cancelled. If your organization manages this account, an administrator may need to approve Aturmail first.";
 
 pub fn client_config_path() -> PathBuf {
     if let Ok(dir) = std::env::var("OVERLOOK_CONFIG_DIR") {
         return PathBuf::from(dir).join(CONFIG_FILE);
     }
-    directories::ProjectDirs::from("ai", "Last Refuge", "Overlook")
+    directories::ProjectDirs::from("com", "Atur", "Aturmail")
         .map(|d| d.config_dir().to_path_buf())
-        .unwrap_or_else(|| PathBuf::from(".config/overlook"))
+        .unwrap_or_else(|| PathBuf::from(".config/aturmail"))
         .join(CONFIG_FILE)
 }
 
@@ -41,7 +41,7 @@ fn load_client_config_from(path: &std::path::Path) -> Result<ClientConfig, Strin
     match std::fs::read_to_string(path) {
         Ok(text) => ClientConfig::from_json(&text).map_err(|e| format!("{} could not be read: {e}", path.display())),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => ClientConfig::built_in().ok_or_else(|| {
-            format!("This build of Overlook has no Microsoft app registration. Save one as {} (see “Connect Microsoft” in the README).", path.display())
+            format!("This build of Aturmail has no Microsoft app registration. Save one as {} (see “Connect Microsoft” in the README).", path.display())
         }),
         Err(_) => Err(format!("{} could not be read.", path.display())),
     }
@@ -134,7 +134,7 @@ impl PendingSignIn {
         )
         .map_err(|e| e.to_string())?;
         if signed_in.tokens.refresh_token.is_none() {
-            return Err("Microsoft did not return a refresh token, so Overlook couldn’t stay signed in. Try signing in again.".into());
+            return Err("Microsoft did not return a refresh token, so Aturmail couldn’t stay signed in. Try signing in again.".into());
         }
         tracing::info!(target: "overlook::signin", issuer = "microsoft", personal = ?signed_in.claims.as_ref().and_then(IdClaims::is_personal), "Microsoft account signed in; credentials go to the system keyring next");
         Ok(SignInResult {

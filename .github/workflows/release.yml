@@ -4,6 +4,8 @@ on:
     tags: ['v*']
 permissions:
   contents: read
+env:
+  ATURMAIL_UPDATE_REPO: ${{ github.repository }}
 jobs:
   linux:
     name: Build Linux release packages
@@ -26,7 +28,7 @@ jobs:
           echo "tag=$TAG cargo=$CARGO"
           [ "$TAG" = "$CARGO" ] || { echo "Tag v$TAG does not match Cargo.toml version $CARGO"; exit 1; }
           echo "VERSION=$TAG" >> "$GITHUB_ENV"
-      # Releases carry Last Refuge's Google-verified OAuth client, so Gmail sign-in works without a
+      # Releases carry the Google OAuth client from the repository secrets, so Gmail sign-in works without a
       # Google Cloud project of the user's own. The id and the desktop client's secret (which Google
       # documents as non-confidential) come from the repository's Actions secrets, not the source.
       - name: Check that the Google sign-in secrets are set
@@ -55,7 +57,7 @@ jobs:
           OVERLOOK_GOOGLE_CLIENT_SECRET: ${{ secrets.OVERLOOK_GOOGLE_CLIENT_SECRET }}
         run: |
           cargo build --release --locked -p overlook
-          bash scripts/check-release-binary.sh target/release/overlook
+          bash scripts/check-release-binary.sh target/release/aturmail
       - name: Build the pacman package
         run: |
           useradd -m builder
@@ -74,12 +76,12 @@ jobs:
         run: |
           extracted=$(mktemp)
           trap 'rm -f "$extracted"' EXIT
-          bsdtar -xOf "dist/overlook-$VERSION-1-x86_64.pkg.tar.zst" usr/bin/overlook > "$extracted"
+          bsdtar -xOf "dist/aturmail-$VERSION-1-x86_64.pkg.tar.zst" usr/bin/aturmail > "$extracted"
           bash scripts/check-release-binary.sh "$extracted"
-          tar -xOf "dist/overlook-$VERSION-x86_64-linux.tar.gz" "overlook-$VERSION-x86_64-linux/overlook" > "$extracted"
+          tar -xOf "dist/aturmail-$VERSION-x86_64-linux.tar.gz" "aturmail-$VERSION-x86_64-linux/aturmail" > "$extracted"
           bash scripts/check-release-binary.sh "$extracted"
       - name: Smoke-test MCP in the installed Linux release
-        run: python3 scripts/check-mcp-package.py "dist/overlook-$VERSION-x86_64-linux.tar.gz"
+        run: python3 scripts/check-mcp-package.py "dist/aturmail-$VERSION-x86_64-linux.tar.gz"
       - name: Include the installer
         run: cp install.sh dist/
       - uses: actions/upload-artifact@v4
@@ -116,7 +118,7 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_KEY_BASE64: ${{ secrets.ASC_KEY_BASE64 }}
         run: bash scripts/macos-ci-keychain.sh setup
-      - name: Build and package Overlook
+      - name: Build and package Aturmail
         env:
           OVERLOOK_GOOGLE_CLIENT_ID: ${{ secrets.OVERLOOK_GOOGLE_CLIENT_ID }}
           OVERLOOK_GOOGLE_CLIENT_SECRET: ${{ secrets.OVERLOOK_GOOGLE_CLIENT_SECRET }}
@@ -129,10 +131,10 @@ jobs:
           bash scripts/make-macos-archive.sh "$version" dist
           extracted=$(mktemp -d)
           trap 'rm -rf "$extracted"' EXIT
-          ditto -x -k "dist/overlook-$version-${{ matrix.arch }}-macos.zip" "$extracted"
-          bash scripts/check-release-binary.sh "$extracted/Overlook.app/Contents/MacOS/overlook"
+          ditto -x -k "dist/aturmail-$version-${{ matrix.arch }}-macos.zip" "$extracted"
+          bash scripts/check-release-binary.sh "$extracted/Aturmail.app/Contents/MacOS/aturmail"
       - name: Smoke-test MCP in the installed Mac release
-        run: python3 scripts/check-mcp-package.py "dist/overlook-${GITHUB_REF_NAME#v}-${{ matrix.arch }}-macos.zip"
+        run: python3 scripts/check-mcp-package.py "dist/aturmail-${GITHUB_REF_NAME#v}-${{ matrix.arch }}-macos.zip"
       - name: Remove keychain and notary key
         if: always()
         run: bash scripts/macos-ci-keychain.sh cleanup
@@ -163,7 +165,7 @@ jobs:
       - name: Publish the release
         uses: softprops/action-gh-release@v2
         with:
-          name: Overlook ${{ env.VERSION }}
+          name: Aturmail ${{ env.VERSION }}
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: |

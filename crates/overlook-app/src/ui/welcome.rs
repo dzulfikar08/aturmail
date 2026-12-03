@@ -54,7 +54,7 @@ enum Mark {
     /// The service's logo on a white plate, with an optical scale: a full square like
     /// Microsoft's reads larger than a glyph at the same size.
     Logo(&'static str, f32),
-    /// One of Overlook's colour icons, on a plate tinted by the theme.
+    /// One of Aturmail's colour icons, on a plate tinted by the theme.
     Own(ColorIcon),
 }
 
@@ -68,7 +68,7 @@ struct Choice {
 
 impl Choice {
     /// A service with an app-password guide. One added later still gets a choice, with
-    /// Overlook's mail icon until it has a mark.
+    /// Aturmail's mail icon until it has a mark.
     fn guide(guide: &'static AppPasswordGuide) -> Self {
         let (mark, detail) = match guide.short_name {
             "iCloud" => (Mark::Logo("overlook/providers/icloud.svg", 1.), "App-specific password"),
@@ -263,7 +263,7 @@ impl RenderOnce for ChoiceCard {
     }
 }
 
-/// A choice's plate: a service's logo on white, or an Overlook icon on the theme's tint,
+/// A choice's plate: a service's logo on white, or an Aturmail icon on the theme's tint,
 /// with the beacon that lights while the choice is hovered or focused.
 fn mark_plate(mark: Mark, size: f32, group: &SharedString, lit: bool, p: &Palette, t: Tones) -> impl IntoElement {
     let (bg, border) = match mark {
@@ -394,7 +394,7 @@ impl MailWindow {
                     v_flex()
                         .gap(px(4.))
                         .child(div().text_size(crate::ui::ui_px(18.)).line_height(crate::ui::ui_px(24.)).font_weight(FontWeight::SEMIBOLD).child(if adding { "Add an account" } else { "Connect your mail" }))
-                        .child(div().text_size(crate::ui::ui_px(13.)).line_height(crate::ui::ui_px(19.)).text_color(p.muted).child("Choose where your mail lives. Overlook fills in the settings and shows you how to sign in.")),
+                        .child(div().text_size(crate::ui::ui_px(13.)).line_height(crate::ui::ui_px(19.)).text_color(p.muted).child("Choose where your mail lives. Aturmail fills in the settings and shows you how to sign in.")),
                 )
                 .child(h_flex().flex_wrap().items_stretch().gap(px(16.)).mt(px(20.)).children(featured))
                 .child(h_flex().flex_wrap().items_stretch().gap(px(12.)).mt(px(12.)).children(others))
@@ -485,11 +485,11 @@ fn horizon(height: f32, adding: bool) -> impl IntoElement {
                     .px(px(GUTTER))
                     .justify_center()
                     .gap(px(12.))
-                    .child(div().max_w(px(640.)).font_family("Source Serif 4 Display").text_size(px(48.)).line_height(px(56.)).text_color(ivory).child("A calmer place for your mail."))
+                    .child(div().max_w(px(640.)).font_family("Source Serif 4 Display").text_size(px(48.)).line_height(px(56.)).text_color(ivory).child("All your mail, in order."))
                     .child(div().max_w(px(520.)).text_size(crate::ui::ui_px(15.)).line_height(px(22.)).text_color(ivory.opacity(0.84)).child(if adding {
                         "Connect another account. Its mail, calendar and contacts join the rest."
                     } else {
-                        "Welcome to Overlook. Connect an account to bring your mail in."
+                        "Welcome to Aturmail. Connect an account to bring your mail in."
                     })),
             ),
         )
@@ -501,6 +501,6 @@ fn endorsed_lockup(p: &Palette) -> impl IntoElement {
         .items_center()
         .gap(px(10.))
         .child(brand_tile(30.))
-        .child(div().font_family("Source Serif 4 Display").text_size(px(22.)).line_height(px(30.)).text_color(p.foreground).child("Overlook"))
-        .child(div().pt(px(3.)).text_size(crate::ui::ui_px(12.)).text_color(p.muted).child("by Last Refuge"))
+        .child(div().font_family("Source Serif 4 Display").text_size(px(22.)).line_height(px(30.)).text_color(p.foreground).child("Aturmail"))
+        .child(div().pt(px(3.)).text_size(crate::ui::ui_px(12.)).text_color(p.muted).child("by Atur"))
 }

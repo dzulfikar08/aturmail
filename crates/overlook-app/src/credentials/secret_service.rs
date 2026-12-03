@@ -19,8 +19,8 @@ use std::sync::{Arc, OnceLock};
 /// it session-wide had mail passwords written to `~/.local/share/keyrings/default.keyring`
 /// instead of the system keyring. That file is encrypted with the secrets portal's
 /// per-application secret, and the portal derives the application id from how the app was
-/// launched: once an `ai.lastrefuge.Overlook.desktop` entry exists, KDE starts the app as
-/// `app-ai.lastrefuge.Overlook@<id>.service`, the portal hands it a different secret, and
+/// launched: once an `com.atur.aturmail.desktop` entry exists, KDE starts the app as
+/// `app-com.atur.aturmail@<id>.service`, the portal hands it a different secret, and
 /// every stored password then reads back as `IncorrectSecret`.
 fn sandboxed() -> bool {
     let cgroup = std::fs::read_to_string("/proc/self/cgroup").unwrap_or_default();
@@ -168,7 +168,7 @@ fn label(account: &AccountId, kind: &str) -> String {
         overlook_core::ContactsConnection::SECRET_KIND => "contacts server password",
         other => other,
     };
-    format!("Overlook {what} ({})", account.0)
+    format!("Aturmail {what} ({})", account.0)
 }
 
 pub(super) fn save(account: &AccountId, kind: &str, secret: Vec<u8>) -> Result<(), oo7::Error> {
@@ -227,7 +227,7 @@ mod tests {
                 &AccountId("imap:j@outlook.com".into()),
                 KIND_OAUTH_MICROSOFT
             ),
-            "Overlook Microsoft sign-in (imap:j@outlook.com)"
+            "Aturmail Microsoft sign-in (imap:j@outlook.com)"
         );
     }
 
@@ -239,7 +239,7 @@ mod tests {
         // decision reads no environment variable at all, so neither that hint nor a SNAP or
         // FLATPAK_ID inherited from a sandboxed app's terminal can move the passwords.
         let bare = std::path::Path::new("/nonexistent-overlook-sandbox-root");
-        let desktop = "0::/user.slice/user-1000.slice/user@1000.service/app.slice/app-ai.lastrefuge.Overlook@x.service\n";
+        let desktop = "0::/user.slice/user-1000.slice/user@1000.service/app.slice/app-com.atur.aturmail@x.service\n";
         assert!(!sandboxed_with(bare, desktop));
         assert!(!sandboxed_with(bare, ""));
         assert!(sandboxed_with(bare, "0::/user.slice/user-1000.slice/user@1000.service/app.slice/snap.overlook.overlook-4b2c.scope\n"));

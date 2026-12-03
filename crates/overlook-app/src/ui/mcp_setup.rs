@@ -153,7 +153,7 @@ impl MailWindow {
                             let Some(grant) = setup.issued.as_ref() else { return };
                             match harness_config(&grant.client) {
                                 Ok(config) => cx.write_to_clipboard(ClipboardItem::new_string(config)),
-                                Err(_) => setup.note = Some("Could not locate Overlook’s executable or profile.".into()),
+                                Err(_) => setup.note = Some("Could not locate Aturmail’s executable or profile.".into()),
                             }
                             cx.notify();
                         })))

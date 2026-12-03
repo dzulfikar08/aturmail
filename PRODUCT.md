@@ -12,7 +12,7 @@ People on Linux desktops who want a beautiful, considered mail client, and who k
 
 ## Product Purpose
 
-Overlook is a calm, Outlook-familiar native mail client for Linux, made by Last Refuge. Its promise is "a clear view of what matters". Success means the person's accounts are connected, mail is readable even offline, and daily mail feels quieter and more legible than in the clients they left.
+Aturmail is a calm, Outlook-familiar native mail client for Linux, made by Last Refuge. Its promise is "a clear view of what matters". Success means the person's accounts are connected, mail is readable even offline, and daily mail feels quieter and more legible than in the clients they left.
 
 ## Positioning
 
@@ -43,8 +43,8 @@ A native Linux desktop client that pairs New Outlook's practical familiarity wit
 
 The brand system is `llm-docs/overlook-brand.md`, with its assets in `branding/`. It sets these:
 
-- **Name and endorsement:** the product is **Overlook**. "by Last Refuge" appears as an endorsement on the welcome screen and in the About window.
-- **Lines:** "A clear view of what matters." and, for a first welcome, "A calmer place for your mail."
+- **Name and endorsement:** the product is **Aturmail**. "by Last Refuge" appears as an endorsement on the welcome screen and in the About window.
+- **Lines:** "A clear view of what matters." and, for a first welcome, "All your mail, in order."
 - **Voice:** plain language with quiet confidence. Navigation, setup and errors are literal. No jokes about overlooking or losing mail, and no exaggerated security promises.
 - **Mark:** the horizon mark, which keeps its geometry.
 - **Type:** Source Serif 4 Display for editorial and welcome moments, Inter for the working interface.
@@ -53,14 +53,14 @@ The brand system is `llm-docs/overlook-brand.md`, with its assets in `branding/`
 
 ## Evidence on Hand
 
-- **Overlook artwork** in `branding/assets/`: mark, lockups, wordmark, app icon, symbolic icon, and the alpine-dawn hero (`overlook-alpine-dawn.png`).
+- **Aturmail artwork** in `branding/assets/`: mark, lockups, wordmark, app icon, symbolic icon, and the alpine-dawn hero (`overlook-alpine-dawn.png`).
 - **Icons:** the custom colour action icons in `branding/icons/`.
 - **Fonts:** in `branding/fonts/`.
 - **Screenshots:** in `docs/screenshots/`.
 - **Provider logos** (confirmed 13 November 2026):
   - Official sign-in logos from Google's and Microsoft's branding kits.
   - Simple Icons for iCloud, AOL and Proton.
-  - Overlook-made icons for Yahoo, Fastmail, IMAP and POP3, until the user replaces them.
+  - Aturmail-made icons for Yahoo, Fastmail, IMAP and POP3, until the user replaces them.
 - **Absent:** no testimonials, customers, benchmarks, pricing or download counts. Don't invent them.
 
 ## Product Principles

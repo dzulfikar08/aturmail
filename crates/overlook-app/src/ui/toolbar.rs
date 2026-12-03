@@ -421,7 +421,7 @@ impl MailWindow {
         }
     }
 
-    /// The module's New button joined to a menu of the other things Overlook can make, so a
+    /// The module's New button joined to a menu of the other things Aturmail can make, so a
     /// message, an event or a contact is one click away from anywhere.
     fn split_new_button(&self, action: A, button: Button, cx: &mut Context<Self>) -> AnyElement {
         let p = *cx.palette();
@@ -692,7 +692,7 @@ impl MailWindow {
                         .text_size(px(23.))
                         .line_height(px(30.))
                         .child(brand_tile(24.))
-                        .child("Overlook"),
+                        .child("Aturmail"),
                 )
             })
             .children(items)

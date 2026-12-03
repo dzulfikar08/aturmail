@@ -9,7 +9,7 @@
 //! logged only at debug level under `overlook::diag`; callers and the UI see constant
 //! messages that carry no library detail.
 //!
-//! Each secret is one keyring item scoped to Overlook, the account, and the secret kind.
+//! Each secret is one keyring item scoped to Aturmail, the account, and the secret kind.
 //! Gmail accounts hold OAuth tokens under [`KIND_OAUTH_TOKENS`]; IMAP and POP3 accounts
 //! hold their passwords under [`KIND_PASSWORD_INCOMING`] and, unless the outgoing server
 //! shares it, [`KIND_PASSWORD_OUTGOING`]; IMAP and POP3 accounts that sign in with Microsoft
@@ -33,7 +33,7 @@ use keychain as backend;
 #[cfg(not(target_os = "macos"))]
 use secret_service as backend;
 
-const APPLICATION: &str = "ai.lastrefuge.Overlook";
+const APPLICATION: &str = "com.atur.aturmail";
 
 /// Gmail OAuth tokens, JSON-encoded.
 pub const KIND_OAUTH_TOKENS: &str = "oauth-tokens";

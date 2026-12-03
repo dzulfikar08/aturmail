@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 authors.workspace = true
-description = "Mail provider adapters for Overlook: the provider trait, the sample provider, the Gmail API provider, and the Mailflare REST provider."
+description = "Mail provider adapters for Aturmail: the provider trait, the sample provider, the Gmail API provider, and the Mailflare REST provider."
 
 [features]
 # Exposes fake IMAP, SMTP and CalDAV servers so other crates' tests can drive the

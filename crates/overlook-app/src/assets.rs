@@ -18,19 +18,19 @@ pub const SOURCE_SERIF_DISPLAY: &[u8] =
 const EMBEDDED: &[(&str, &[u8])] = &[
     (
         "overlook/app-icon.svg",
-        include_bytes!("../../../branding/assets/overlook-app-icon.svg"),
+        include_bytes!("../../../branding/aturmail/aturmail-app-icon.svg"),
     ),
     (
         "overlook/icon-128.png",
-        include_bytes!("../../../branding/assets/overlook-icon-128.png"),
+        include_bytes!("../../../branding/aturmail/aturmail-icon-128.png"),
     ),
     (
         "overlook/icon-64.png",
-        include_bytes!("../../../branding/assets/overlook-icon-64.png"),
+        include_bytes!("../../../branding/aturmail/aturmail-icon-64.png"),
     ),
     (
         "overlook/symbolic.svg",
-        include_bytes!("../../../branding/assets/overlook-symbolic.svg"),
+        include_bytes!("../../../branding/aturmail/aturmail-symbolic.svg"),
     ),
     (
         "overlook/wordmark.svg",
@@ -42,7 +42,7 @@ const EMBEDDED: &[(&str, &[u8])] = &[
     ),
     (
         "overlook/alpine-dawn.png",
-        include_bytes!("../../../branding/assets/overlook-alpine-dawn.png"),
+        include_bytes!("../../../branding/aturmail/aturmail-welcome.png"),
     ),
     // The services' own marks for the welcome screen; provenance in branding/providers/README.md.
     ("overlook/providers/google-g.png", include_bytes!("../../../branding/providers/google-g.png")),

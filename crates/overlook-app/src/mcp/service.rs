@@ -1,4 +1,4 @@
-//! Discovery IPC for the process that already owns the Overlook profile.
+//! Discovery IPC for the process that already owns the Aturmail profile.
 //!
 //! The local UID is the filesystem trust boundary: a peer that can modify the
 //! profile can also set its grants. Bearers limit SDK clients using the socket;

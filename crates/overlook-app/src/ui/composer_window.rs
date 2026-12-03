@@ -455,7 +455,7 @@ impl MailWindow {
             .text_color(p.foreground)
             .font_family(SharedString::from(self.prefs.fonts.effective_ui_family().to_owned()))
             .text_size(ui_px(13.))
-            .child(TitleBar::new().child(div().px_3().child("Overlook · Compose")))
+            .child(TitleBar::new().child(div().px_3().child("Aturmail · Compose")))
             .child(if self.composer.is_some() {
                 div()
                     .flex_1()

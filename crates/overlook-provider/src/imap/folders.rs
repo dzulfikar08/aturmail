@@ -218,7 +218,7 @@ pub fn unescape_name(name: &str) -> String {
     out
 }
 
-/// What a folder is to Overlook. Not every folder is shown: Drafts and virtual Gmail views
+/// What a folder is to Aturmail. Not every folder is shown: Drafts and virtual Gmail views
 /// are left out, and an unselectable container (`\Noselect`) is kept, as
 /// [`LabelKind::Container`], only when user folders sit inside it. Dovecot and Courier
 /// make such containers whenever a child is created without its parent, and keep them

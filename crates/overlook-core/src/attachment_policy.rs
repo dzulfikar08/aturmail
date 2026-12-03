@@ -1,4 +1,4 @@
-//! Which files Overlook will attach to outgoing mail.
+//! Which files Aturmail will attach to outgoing mail.
 //!
 //! A mail client has to send ordinary user files of any kind, so the policy is a blocklist
 //! of executable and installer types, the same families Gmail refuses to send. A file is
@@ -72,9 +72,9 @@ pub enum Refusal {
 impl std::fmt::Display for Refusal {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Refusal::BlockedType { extension } => write!(f, "Overlook doesn’t send .{extension} files, because they can run programs and most mail services block them."),
-            Refusal::ExecutableContent => write!(f, "Overlook doesn’t send programs or scripts, because most mail services block them."),
-            Refusal::BlockedInArchive { entry } => write!(f, "Overlook doesn’t send archives containing programs or scripts (“{entry}”), because most mail services block them."),
+            Refusal::BlockedType { extension } => write!(f, "Aturmail doesn’t send .{extension} files, because they can run programs and most mail services block them."),
+            Refusal::ExecutableContent => write!(f, "Aturmail doesn’t send programs or scripts, because most mail services block them."),
+            Refusal::BlockedInArchive { entry } => write!(f, "Aturmail doesn’t send archives containing programs or scripts (“{entry}”), because most mail services block them."),
         }
     }
 }
@@ -126,7 +126,7 @@ pub enum Risk {
     Safe,
     /// Could contain or lead to something harmful; worth a second look at the sender.
     Caution,
-    /// A program, script or installer: never opened from Overlook.
+    /// A program, script or installer: never opened from Aturmail.
     Dangerous,
 }
 
@@ -447,7 +447,7 @@ mod tests {
 
     #[test]
     fn refusal_wording_is_fixed() {
-        assert!(Refusal::ExecutableContent.to_string().starts_with("Overlook doesn’t send"));
-        assert_eq!(Refusal::BlockedType { extension: "exe".into() }.to_string(), "Overlook doesn’t send .exe files, because they can run programs and most mail services block them.");
+        assert!(Refusal::ExecutableContent.to_string().starts_with("Aturmail doesn’t send"));
+        assert_eq!(Refusal::BlockedType { extension: "exe".into() }.to_string(), "Aturmail doesn’t send .exe files, because they can run programs and most mail services block them.");
     }
 }

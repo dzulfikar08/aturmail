@@ -1,9 +1,9 @@
 ---
 name: release
-description: Cut an Overlook release. Use when asked to bump the version, tag, ship, publish, or release a new Overlook build, or when a change is ready for users of the in-app updater.
+description: Cut an Aturmail release. Use when asked to bump the version, tag, ship, publish, or release a new Aturmail build, or when a change is ready for users of the in-app updater.
 ---
 
-# Releasing Overlook
+# Releasing Aturmail
 
 A release is a git tag `vX.Y.Z` that matches `version` in the workspace `Cargo.toml`. Pushing the tag
 runs `.github/workflows/release.yml`, which builds the binary in an Arch container, builds the pacman
@@ -34,13 +34,13 @@ first only when the release deserves a minor or major number.
    commit:
    ```bash
    cargo update -w --offline
-   git commit -am "Overlook X.Y.Z"
+   git commit -am "Aturmail X.Y.Z"
    ```
 
 3. **Tag and push.** Annotated tag, same number, `v` prefix. The workflow refuses a tag that
    does not match `Cargo.toml`.
    ```bash
-   git tag -a vX.Y.Z -m "Overlook X.Y.Z"
+   git tag -a vX.Y.Z -m "Aturmail X.Y.Z"
    git push origin main
    git push origin vX.Y.Z
    ```
@@ -61,8 +61,8 @@ first only when the release deserves a minor or major number.
    `overlook-debug-...pkg.tar.zst`, which the updater and installer deliberately ignore.
    ```bash
    gh release view vX.Y.Z --json assets --jq '.assets[].name'
-   mkdir -p /tmp/overlook-release && cd /tmp/overlook-release
-   gh release download vX.Y.Z -R last-refuge/overlook -p SHA256SUMS -p '*.tar.gz' -p 'overlook-X.Y.Z-1-*.zst'
+   mkdir -p /tmp/aturmail-release && cd /tmp/aturmail-release
+   gh release download vX.Y.Z -R dzulfikar08/aturmail -p SHA256SUMS -p '*.tar.gz' -p 'overlook-X.Y.Z-1-*.zst'
    sha256sum -c SHA256SUMS --ignore-missing
    ```
    Also confirm `./install.sh --dry-run --yes` in the repo now offers the new package.

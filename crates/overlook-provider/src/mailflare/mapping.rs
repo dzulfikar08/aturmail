@@ -1,4 +1,4 @@
-//! Mailflare JSON to Overlook's domain types.
+//! Mailflare JSON to Aturmail's domain types.
 //!
 //! Local ids are deterministic (`<account>:<msg_…>`) so a tombstone from the change feed
 //! names the local row directly. Conversations are left empty: the sync engine threads
@@ -82,7 +82,7 @@ pub fn folder_paths(folders: &[Value]) -> HashMap<String, String> {
 }
 
 /// Where a message row is filed, as a folder key (`inbox`, `sent`, …, or a custom folder id).
-/// `None` for rows Overlook does not list as mail: drafts (synchronized as drafts), and
+/// `None` for rows Aturmail does not list as mail: drafts (synchronized as drafts), and
 /// outgoing mail still queued or that failed.
 pub fn folder_key(row: &Value) -> Option<String> {
     let status = row.get("status").and_then(Value::as_str).unwrap_or("received");
@@ -119,7 +119,7 @@ fn header_id(row: &Value, key: &str) -> Option<String> {
 
 /// Maps a message row (from a list or the change feed) to a header-only message: no body,
 /// no attachments. `None` for rows that aren't listed as mail (see [`folder_key`]) or whose
-/// folder Overlook doesn't know.
+/// folder Aturmail doesn't know.
 pub fn message_from_row(account: &Account, row: &Value, labels: &[Label]) -> Option<Message> {
     let id = row.get("id")?.as_str()?;
     let key = folder_key(row)?;
@@ -193,7 +193,7 @@ pub fn message_from_detail(account: &Account, v: &Value, labels: &[Label]) -> Op
     Some(message)
 }
 
-/// The sync position Overlook keeps for a Mailflare account.
+/// The sync position Aturmail keeps for a Mailflare account.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Checkpoint {
     /// The change feed's opaque cursor.

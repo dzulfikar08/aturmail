@@ -372,7 +372,7 @@ impl Store {
         })
     }
 
-    /// Where each message of an account is kept and what Overlook knows about it beyond
+    /// Where each message of an account is kept and what Aturmail knows about it beyond
     /// its bytes: for offline folders, which file, folder and state to keep in step.
     pub fn message_places(&self, account: &AccountId) -> Result<Vec<MessagePlace>> {
         self.with_read(|c| {

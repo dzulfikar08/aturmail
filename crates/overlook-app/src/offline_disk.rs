@@ -26,12 +26,12 @@ fn lock() -> std::sync::MutexGuard<'static, ()> {
 }
 
 /// Where new offline folders go unless the person picks another place:
-/// `~/Documents/Overlook Offline Folders`.
+/// `~/Documents/Aturmail Offline Folders`.
 pub fn default_location() -> PathBuf {
     directories::UserDirs::new()
         .map(|u| u.document_dir().map(Path::to_path_buf).unwrap_or_else(|| u.home_dir().to_path_buf()))
         .unwrap_or_else(crate::data_dir)
-        .join("Overlook Offline Folders")
+        .join("Aturmail Offline Folders")
 }
 
 /// Whether `dir` is, is inside, or holds a folder already open (the same files would then
@@ -292,12 +292,12 @@ pub fn delete_files(files: &[PathBuf], gone: &[Label], top: &Label) -> usize {
     deleted
 }
 
-/// Saves everything Overlook knows about a top-level folder beside its files before it is
+/// Saves everything Aturmail knows about a top-level folder beside its files before it is
 /// disconnected, so opening it again restores it.
 ///
 /// Refused while any message of the folder has no file in it (a move that could not
-/// finish, a file deleted outside Overlook) or a message filed elsewhere still has its file
-/// here: after disconnecting, Overlook would forget mail that exists nowhere else, or the
+/// finish, a file deleted outside Aturmail) or a message filed elsewhere still has its file
+/// here: after disconnecting, Aturmail would forget mail that exists nowhere else, or the
 /// folder would come back with mail that left it.
 pub fn save_before_disconnect(store: &Store, offline: &AccountId, root: &Label) -> Result<(), String> {
     reconcile(store, offline, &crate::providers::offline_dir(), &[])?;
@@ -340,7 +340,7 @@ fn messages_phrase(n: usize) -> String {
 pub struct Opened {
     pub root: Label,
     pub messages: usize,
-    /// Files that are not mail Overlook could read.
+    /// Files that are not mail Aturmail could read.
     pub skipped: usize,
 }
 
@@ -356,7 +356,7 @@ pub fn open_folder(store: &Store, offline: &Account, dir: &Path) -> Result<Opene
         let _files = lock();
         let existing = store.labels(&offline.id).map_err(|e| e.to_string())?;
         if overlaps_open(&dir, &existing) {
-            return Err(format!("{} is already open in Overlook, or inside or around a folder that is.", shown_path(&dir)));
+            return Err(format!("{} is already open in Aturmail, or inside or around a folder that is.", shown_path(&dir)));
         }
     }
     // Scan and parse .eml files off the global FILES lock so large imports don't stall
@@ -395,7 +395,7 @@ pub fn open_folder(store: &Store, offline: &Account, dir: &Path) -> Result<Opene
         let _files = lock();
         let mut labels = store.labels(&offline.id).map_err(|e| e.to_string())?;
         if overlaps_open(&dir, &labels) {
-            return Err(format!("{} is already open in Overlook, or inside or around a folder that is.", shown_path(&dir)));
+            return Err(format!("{} is already open in Aturmail, or inside or around a folder that is.", shown_path(&dir)));
         }
         let name = local::opened_name(&dir, &labels);
         let root = Label { provider_id: Some(path_id(&dir)), ..local::new_folder(&offline.id, &name, None, &labels).map_err(|e| e.to_string())? };
@@ -448,7 +448,7 @@ fn reason(e: &ProviderError) -> String {
     match e {
         ProviderError::Offline => "you’re offline".into(),
         ProviderError::SignInRequired => "the account needs you to sign in again".into(),
-        ProviderError::RateLimited(_) => "the server asked Overlook to slow down".into(),
+        ProviderError::RateLimited(_) => "the server asked Aturmail to slow down".into(),
         other => other.to_string(),
     }
 }

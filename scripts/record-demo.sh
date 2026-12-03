@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Records the Google OAuth verification demo: full screen with microphone, Overlook on a
-# fresh profile so the sign-in flow is shown from the start. Quit Overlook to stop.
+# Records the Google OAuth verification demo: full screen with microphone, Aturmail on a
+# fresh profile so the sign-in flow is shown from the start. Quit Aturmail to stop.
 #
 #   scripts/record-demo.sh [out.mp4] [--keep-profile]
 #
@@ -11,14 +11,14 @@ set -euo pipefail
 out=${1:-"$HOME/Videos/overlook-oauth-demo-$(date +%Y%m%d-%H%M%S).mp4"}
 keep=${2:-}
 profile=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/overlook-demo.XXXXXX")
-bin=${OVERLOOK_BIN:-"$(dirname "$0")/../target/release/overlook"}
-[[ -x $bin ]] || bin="$(dirname "$0")/../target/debug/overlook"
-[[ -x $bin ]] || { echo "build Overlook first: cargo build --release -p overlook" >&2; exit 1; }
+bin=${OVERLOOK_BIN:-"$(dirname "$0")/../target/release/aturmail"}
+[[ -x $bin ]] || bin="$(dirname "$0")/../target/debug/aturmail"
+[[ -x $bin ]] || { echo "build Aturmail first: cargo build --release -p overlook" >&2; exit 1; }
 command -v gpu-screen-recorder >/dev/null || { echo "gpu-screen-recorder not installed" >&2; exit 1; }
 mkdir -p "$(dirname "$out")"
 
 echo "Recording to $out  (profile: $profile)"
-echo "Close the Overlook window to stop."
+echo "Close the Aturmail window to stop."
 gpu-screen-recorder -w screen -f 30 -q high -a default_input -o "$out" &
 rec=$!
 sleep 1

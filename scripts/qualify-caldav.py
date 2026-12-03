@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run Overlook's independent CalDAV qualification with disposable Radicale storage.
+"""Run Aturmail's independent CalDAV qualification with disposable Radicale storage.
 
 Use a venv with radicale==3.8.3 installed. Requires Cargo's cached dependencies.
 No real account, keyring, installed application or external service is used.

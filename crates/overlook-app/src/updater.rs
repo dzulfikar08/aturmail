@@ -2,7 +2,7 @@
 //!
 //! Releases live on GitHub. The app asks the releases API for the latest tag, compares it
 //! with its own version, and offers to update. How the update is applied depends on how
-//! Overlook was installed:
+//! Aturmail was installed:
 //!
 //! - **pacman package** (Arch/Omarchy): download the release package, verify its checksum,
 //!   then install it with `pkexec pacman -U` (a polkit password dialog), falling back to a
@@ -20,7 +20,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
 
-pub const REPO: &str = "last-refuge/overlook";
+pub const REPO: &str = match option_env!("ATURMAIL_UPDATE_REPO") { Some(repo) => repo, None => "" };
 pub const CURRENT_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -61,7 +61,7 @@ impl ReleaseInfo {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum InstallKind {
-    /// Installed by pacman; the binary is `/usr/bin/overlook`.
+    /// Installed by pacman; the binary is `/usr/bin/aturmail`.
     Pacman,
     /// Installed into a prefix the user can write to.
     Prefix { bin: PathBuf, prefix: PathBuf },
@@ -75,7 +75,7 @@ pub enum InstallKind {
 
 impl InstallKind {
     pub fn detect() -> Self {
-        let exe = std::env::current_exe().unwrap_or_else(|_| PathBuf::from("overlook"));
+        let exe = std::env::current_exe().unwrap_or_else(|_| PathBuf::from("aturmail"));
         let exe = std::fs::canonicalize(&exe).unwrap_or(exe);
         Self::detect_at(exe)
     }
@@ -88,8 +88,8 @@ impl InstallKind {
         if cfg!(target_os = "macos") {
             return InstallKind::Mac;
         }
-        if exe == Path::new("/usr/bin/overlook") {
-            let packaged = Command::new("pacman").args(["-Qi", "overlook"]).output().map(|o| o.status.success()).unwrap_or(false);
+        if exe == Path::new("/usr/bin/aturmail") {
+            let packaged = Command::new("pacman").args(["-Qi", "aturmail"]).output().map(|o| o.status.success()).unwrap_or(false);
             if packaged {
                 return InstallKind::Pacman;
             }
@@ -155,7 +155,7 @@ fn agent() -> ureq::Agent {
         .http_status_as_error(false)
         .https_only(true)
         .timeout_global(Some(Duration::from_secs(30)))
-        .user_agent(format!("Overlook/{CURRENT_VERSION} (+https://github.com/{REPO})"))
+        .user_agent(format!("Aturmail/{CURRENT_VERSION} (+https://github.com/{REPO})"))
         .build()
         .into()
 }
@@ -179,6 +179,9 @@ struct ApiAsset {
 
 /// Asks GitHub for the latest release. Blocking; run on a background thread.
 pub fn check_latest() -> Result<ReleaseInfo, String> {
+    if REPO.is_empty() {
+        return Err("This build of Aturmail has no update channel.".into());
+    }
     let url = format!("https://api.github.com/repos/{REPO}/releases/latest");
     let mut response = agent().get(&url).header("Accept", "application/vnd.github+json").call().map_err(|e| format!("could not reach GitHub: {}", overlook_provider::secure_error::ureq("update check", e)))?;
     let status = response.status().as_u16();
@@ -287,7 +290,7 @@ pub fn apply_prefix_update(tarball: &Path, bin: &Path, prefix: &Path) -> Result<
     }
     // The tarball has one top-level directory.
     let root = std::fs::read_dir(&work).map_err(|e| e.to_string())?.filter_map(|e| e.ok()).map(|e| e.path()).find(|p| p.is_dir()).ok_or("unexpected tarball layout")?;
-    let new_bin = root.join("overlook");
+    let new_bin = root.join("aturmail");
     if !new_bin.is_file() {
         return Err("the update has no overlook binary".into());
     }
@@ -300,15 +303,15 @@ pub fn apply_prefix_update(tarball: &Path, bin: &Path, prefix: &Path) -> Result<
     }
     std::fs::rename(&staged, bin).map_err(|e| format!("could not replace the binary: {e}"))?;
     // Desktop entry and icons: best effort, only where they already exist.
-    let apps = prefix.join("share/applications/ai.lastrefuge.Overlook.desktop");
+    let apps = prefix.join("share/applications/com.atur.aturmail.desktop");
     if apps.exists() {
-        let _ = std::fs::copy(root.join("packaging/ai.lastrefuge.Overlook.desktop"), &apps);
+        let _ = std::fs::copy(root.join("packaging/com.atur.aturmail.desktop"), &apps);
     }
     let icons = prefix.join("share/icons/hicolor");
     if icons.is_dir() {
-        let _ = std::fs::copy(root.join("icons/overlook-app-icon.svg"), icons.join("scalable/apps/ai.lastrefuge.Overlook.svg"));
+        let _ = std::fs::copy(root.join("icons/aturmail-app-icon.svg"), icons.join("scalable/apps/com.atur.aturmail.svg"));
         for s in [16, 24, 32, 48, 64, 128, 256, 512] {
-            let _ = std::fs::copy(root.join(format!("icons/overlook-icon-{s}.png")), icons.join(format!("{s}x{s}/apps/ai.lastrefuge.Overlook.png")));
+            let _ = std::fs::copy(root.join(format!("icons/aturmail-icon-{s}.png")), icons.join(format!("{s}x{s}/apps/com.atur.aturmail.png")));
         }
     }
     let _ = std::fs::remove_dir_all(&work);
@@ -331,7 +334,7 @@ pub fn apply_pacman_update(package: &Path) -> Result<PacmanOutcome, String> {
     }
     // No polkit agent: hand the step to a terminal so the user can type their password.
     // Pass the path as an argument, never interpolate it into shell program text.
-    let script = "printf 'Overlook update: installing %s\\n' \"$1\"; sudo pacman -U --noconfirm -- \"$1\" && echo && echo 'Done. Restart Overlook to finish.' || echo 'The update did not install.'; echo; read -r -p 'Press Enter to close this window.' _";
+    let script = "printf 'Aturmail update: installing %s\\n' \"$1\"; sudo pacman -U --noconfirm -- \"$1\" && echo && echo 'Done. Restart Aturmail to finish.' || echo 'The update did not install.'; echo; read -r -p 'Press Enter to close this window.' _";
     let terminals: Vec<Vec<String>> = {
         let mut t: Vec<Vec<String>> = vec![vec!["xdg-terminal-exec".into(), "--".into()]];
         if let Ok(term) = std::env::var("TERMINAL") {
@@ -362,7 +365,7 @@ pub enum PacmanOutcome {
 /// Where this program is installed. After a package upgrade replaces the file, Linux reports
 /// the running image as `… (deleted)`; the new copy is at the same path.
 pub fn installed_exe() -> PathBuf {
-    let exe = std::env::current_exe().unwrap_or_else(|_| PathBuf::from("overlook"));
+    let exe = std::env::current_exe().unwrap_or_else(|_| PathBuf::from("aturmail"));
     strip_deleted(exe)
 }
 
@@ -374,7 +377,7 @@ fn strip_deleted(exe: PathBuf) -> PathBuf {
 }
 
 /// The version now installed on disk, when it differs from this running one: a package
-/// upgrade replaced the program while Overlook kept running. Checked from the running image,
+/// upgrade replaced the program while Aturmail kept running. Checked from the running image,
 /// so nothing is read while the file is untouched.
 pub fn replaced_on_disk() -> Option<String> {
     let running = std::fs::read_link("/proc/self/exe").ok()?;
@@ -393,7 +396,7 @@ pub fn replaced_on_disk() -> Option<String> {
         return None;
     }
     let out = Command::new(&exe).arg("--version").stdin(Stdio::null()).stderr(Stdio::null()).output().ok()?;
-    let version = String::from_utf8_lossy(&out.stdout).trim().strip_prefix("overlook ")?.to_owned();
+    let version = String::from_utf8_lossy(&out.stdout).trim().strip_prefix("aturmail ")?.to_owned();
     (out.status.success() && version != env!("CARGO_PKG_VERSION")).then_some(version)
 }
 
@@ -402,7 +405,7 @@ pub fn restart() -> ! {
     restart_with(&[])
 }
 
-/// Like `restart`, for an Overlook running without a window: the new copy starts the same way.
+/// Like `restart`, for an Aturmail running without a window: the new copy starts the same way.
 pub fn restart_in_background() -> ! {
     restart_with(&["--background"])
 }
@@ -416,7 +419,7 @@ fn restart_with(args: &[&str]) -> ! {
 }
 
 pub fn cache_dir() -> PathBuf {
-    directories::ProjectDirs::from("ai", "Last Refuge", "Overlook")
+    directories::ProjectDirs::from("com", "Atur", "Aturmail")
         .map(|d| d.cache_dir().join("updates"))
         .unwrap_or_else(|| std::env::temp_dir().join("overlook-updates"))
 }
@@ -427,8 +430,8 @@ mod tests {
 
     #[test]
     fn a_replaced_program_restarts_from_its_installed_path() {
-        assert_eq!(strip_deleted(PathBuf::from("/usr/bin/overlook (deleted)")), PathBuf::from("/usr/bin/overlook"));
-        assert_eq!(strip_deleted(PathBuf::from("/usr/bin/overlook")), PathBuf::from("/usr/bin/overlook"));
+        assert_eq!(strip_deleted(PathBuf::from("/usr/bin/aturmail (deleted)")), PathBuf::from("/usr/bin/aturmail"));
+        assert_eq!(strip_deleted(PathBuf::from("/usr/bin/aturmail")), PathBuf::from("/usr/bin/aturmail"));
     }
 
     #[test]
@@ -471,7 +474,7 @@ mod tests {
     #[cfg(target_os = "macos")]
     #[test]
     fn a_mac_bundle_uses_manual_updates() {
-        let exe = PathBuf::from("/Applications/Overlook.app/Contents/MacOS/overlook");
+        let exe = PathBuf::from("/Applications/Aturmail.app/Contents/MacOS/aturmail");
         assert_eq!(InstallKind::detect_at(exe), InstallKind::Mac);
     }
 }

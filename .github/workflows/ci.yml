@@ -1,7 +1,7 @@
 name: CI
 on:
   push:
-    branches: [main]
+    branches: [aturmail]
   pull_request:
 jobs:
   test:
@@ -23,8 +23,8 @@ jobs:
         run: bash -n install.sh && bash -n packaging/PKGBUILD && bash -n scripts/make-release-tarball.sh
       - name: Smoke-test MCP in an installed Linux tarball
         run: |
-          scripts/make-release-tarball.sh ci dist target/debug/overlook
-          python3 scripts/check-mcp-package.py dist/overlook-ci-x86_64-linux.tar.gz
+          scripts/make-release-tarball.sh ci dist target/debug/aturmail
+          python3 scripts/check-mcp-package.py dist/aturmail-ci-x86_64-linux.tar.gz
   audit:
     name: Dependency audit (RustSec)
     runs-on: ubuntu-latest
