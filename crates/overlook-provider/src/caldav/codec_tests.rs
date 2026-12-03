@@ -26,7 +26,7 @@ fn calendar() -> Calendar {
     }
 }
 fn document(events: &str) -> String {
-    format!("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Overlook tests//EN\r\n{events}END:VCALENDAR\r\n")
+    format!("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Aturmail tests//EN\r\n{events}END:VCALENDAR\r\n")
 }
 fn event(properties: &str) -> String {
     format!("BEGIN:VEVENT\r\nUID:test-uid\r\n{properties}\r\nEND:VEVENT\r\n")

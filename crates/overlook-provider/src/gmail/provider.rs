@@ -711,7 +711,7 @@ impl MailProvider for GmailProvider {
                 OperationKind::Trash { .. } => self.batch_action(&ids, "trash")?,
                 OperationKind::Untrash { .. } => self.batch_action(&ids, "untrash")?,
                 OperationKind::SendDraft { .. } => return Err(ProviderError::Rejected("sends go through send()".into())),
-                // Needs the full mail.google.com scope, which Overlook does not request.
+                // Needs the full mail.google.com scope, which Aturmail does not request.
                 OperationKind::DeleteForever { .. } => return Err(ProviderError::Rejected("Gmail messages can only be moved to Trash".into())),
                 kind if kind.is_calendar() => return Err(ProviderError::Rejected("calendar operations go through the calendar provider".into())),
                 _ => {}
@@ -1044,7 +1044,7 @@ mod catch_up_tests {
             {"messagesAdded": [{"message": {"id": "00000000000000c0", "labelIds": ["INBOX"]}}]},
             {"messagesAdded": [{"message": {"id": "00000000000000d0", "labelIds": ["DRAFT"]}}]},
             {"messagesAdded": [{"message": {"id": "00000000000000e0", "labelIds": ["CHAT"]}}]},
-            // Arrived and was deleted while Overlook was away: nothing to do.
+            // Arrived and was deleted while Aturmail was away: nothing to do.
             {"messagesAdded": [{"message": {"id": "00000000000000f0", "labelIds": ["INBOX"]}}]},
             {"messagesDeleted": [{"message": {"id": "00000000000000f0"}}]},
             // Arrived, then was read: still just new mail, downloaded with its labels.

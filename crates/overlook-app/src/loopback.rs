@@ -165,16 +165,16 @@ fn completion_page(denied: bool) -> String {
     let (title, text) = if denied {
         (
             "Sign-in cancelled",
-            "You can close this tab and return to Overlook.",
+            "You can close this tab and return to Aturmail.",
         )
     } else {
         (
             "You’re signed in",
-            "You can close this tab and return to Overlook. Your mail is on its way.",
+            "You can close this tab and return to Aturmail. Your mail is on its way.",
         )
     };
     format!(
-        r##"<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Overlook · {title}</title>
+        r##"<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Aturmail · {title}</title>
 <style>body{{margin:0;min-height:100vh;display:grid;place-items:center;background:#101C24;color:#F0EBDD;font:16px/1.5 Inter,system-ui,sans-serif}}
 main{{text-align:center;padding:40px}}h1{{font:400 40px/1.1 'Source Serif 4','Source Serif Pro',Georgia,serif;margin:18px 0 10px}}p{{color:#C6D5D5;margin:0}}
 svg{{display:block;margin:0 auto}}small{{display:block;margin-top:34px;color:#A8B7BA;letter-spacing:.14em;font-size:12px}}</style></head>

@@ -1045,7 +1045,7 @@ impl MailWindow {
             };
             Button::new(SharedString::from(format!("message-{glyph}-{}-{compact}", message.id)))
                 .small()
-                // The header's segments draw Overlook's two-tone glyphs at full size; a
+                // The header's segments draw Aturmail's two-tone glyphs at full size; a
                 // button's own icon slot would shrink them to its size.
                 .when(compact, |b| b.ghost().w(px(32.)).h(px(28.)).p(px(0.)).rounded(px(0.)).border_r_1().border_color(p.divider).child(color_icon(two_tone, 16., &p)))
                 .when(!compact, |b| b.icon(icon(glyph).size(px(15.)).text_color(if glyph == "forward" { p.brand_accent } else { p.accent })).label(label))
@@ -1687,7 +1687,7 @@ fn attachment_card(a: &Attachment, p: &crate::theme::Palette, downloading: bool,
 fn attachment_tooltip(a: &Attachment) -> String {
     use overlook_core::attachment_policy::{risk, Risk};
     match risk(&a.filename) {
-        Risk::Dangerous => format!("{}\nProgram or script. Overlook won’t open it; only save it if you trust the sender.", a.filename),
+        Risk::Dangerous => format!("{}\nProgram or script. Aturmail won’t open it; only save it if you trust the sender.", a.filename),
         Risk::Caution => format!("{}\nCan carry hidden programs or macros, or lead to a fake sign-in page. Check the sender before opening.", a.filename),
         Risk::Safe => a.filename.clone(),
     }

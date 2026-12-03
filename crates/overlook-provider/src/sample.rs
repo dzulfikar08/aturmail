@@ -378,7 +378,7 @@ pub fn sample_events(account: &Account, now: Timestamp) -> Vec<Event> {
     events.push(ev(2, 12.5, 60, "Lunch with Sophie", Some("Field & Vine"), &sophie, vec![att(&sophie, ResponseStatus::Accepted, true), att(&me, ResponseStatus::Accepted, false)], false, None));
     events.push(ev(3, 9.5, 30, "Sprint planning", None, &me, vec![att(&me, ResponseStatus::Accepted, true), att(&alex, ResponseStatus::Accepted, false), att(&daniel, ResponseStatus::Accepted, false)], false, None));
     events.push(ev(3, 15., 60, "Quarterly review prep", None, &me, vec![], false, None));
-    events.push(ev(4, 0., 0, "Offsite planning day", Some("The Overlook, Pine Ridge"), &me, vec![], true, None));
+    events.push(ev(4, 0., 0, "Offsite planning day", Some("The Aturmail, Pine Ridge"), &me, vec![], true, None));
     events.push(ev(5, 8., 180, "Trail walk", Some("Ridge trailhead"), &sophie, vec![att(&sophie, ResponseStatus::Accepted, true), att(&me, ResponseStatus::Accepted, false)], false, None));
     events.push(ev(7, 9., 60, "Weekly build leaders", Some("Room 4"), &me, vec![att(&me, ResponseStatus::Accepted, true), att(&alex, ResponseStatus::Accepted, false)], false, None));
     events.push(ev(8, 14., 60, "Launch day go/no-go", Some("Boardroom"), &maya, vec![att(&maya, ResponseStatus::Accepted, true), att(&me, ResponseStatus::NeedsAction, false)], false, None));

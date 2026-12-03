@@ -385,7 +385,7 @@ impl MailWindow {
                 .flatten()
                 .is_some_and(|c| c.credential == ContactsCredential::Microsoft);
         let microsoft_config_label = match overlook_provider::microsoft::ClientConfig::built_in() {
-            Some(_) if !crate::microsoft_signin::client_config_path().exists() => "Built into Overlook".to_owned(),
+            Some(_) if !crate::microsoft_signin::client_config_path().exists() => "Built into Aturmail".to_owned(),
             _ => crate::microsoft_signin::client_config_path().display().to_string(),
         };
         if let Some(state) = self.settings.as_mut() {
@@ -1115,7 +1115,7 @@ impl MailWindow {
         let servers = state.servers.as_ref();
         let oauth = servers.and_then(|s| s.oauth);
         // A server on this computer (Proton Mail Bridge) is trusted by its certificate.
-        let trusted = servers.and_then(|s| s.incoming.pinned_certificate.as_deref().or(s.outgoing.pinned_certificate.as_deref())).map(|fp| format!(" Overlook accepts only the certificate you trusted for the server on this computer (SHA-256 {}…).", fp.get(..11).unwrap_or(fp))).unwrap_or_default();
+        let trusted = servers.and_then(|s| s.incoming.pinned_certificate.as_deref().or(s.outgoing.pinned_certificate.as_deref())).map(|fp| format!(" Aturmail accepts only the certificate you trusted for the server on this computer (SHA-256 {}…).", fp.get(..11).unwrap_or(fp))).unwrap_or_default();
         let connection_line = match (account.provider, servers) {
             (ProviderKind::Gmail, _) => "Connected through the Gmail and Google Calendar APIs.".to_owned(),
             (ProviderKind::Sample, _) => "Sample account with fictional mail; nothing leaves this device.".to_owned(),
@@ -1260,7 +1260,7 @@ impl MailWindow {
             })
             .child(setting_row("Use for new messages", "", self.signature_picker("default-new", &account.id, false, cx)))
             .child(setting_row("Use for replies and forwards", "", self.signature_picker("default-reply", &account.id, true, cx)))
-            .child(section("Automatic replies", Some("An out-of-office reply sent for you while it is on. Stored at your mail service, so it works even when Overlook is closed.")))
+            .child(section("Automatic replies", Some("An out-of-office reply sent for you while it is on. Stored at your mail service, so it works even when Aturmail is closed.")))
             .children(self.render_vacation(state, &account, cx))
             .child(section("Contacts", Some(contacts_about.as_str())))
             // IMAP and POP3 accounts connect a contacts server; Gmail and the sample have theirs.
@@ -1273,7 +1273,7 @@ impl MailWindow {
                 let has_access = self.providers.get(&account.id).is_some_and(|p| p.mail.has_contacts_access());
                 setting_row(
                     &counted,
-                    if has_access { "Refreshed once a day." } else if is_gmail { "Sign in again to let Overlook read your contacts." } else { "" },
+                    if has_access { "Refreshed once a day." } else if is_gmail { "Sign in again to let Aturmail read your contacts." } else { "" },
                     h_flex()
                         .gap(px(6.))
                         .when(!has_access && is_gmail, |r| r.child(Button::new("contacts-signin").small().label("Sign in again").on_click(cx.listener(move |this, _, window, cx| this.start_google_sign_in(Some(e.clone()), window, cx)))))
@@ -1290,7 +1290,7 @@ impl MailWindow {
                 let sign_out_id = account.id.clone();
                 d.child(section("Sign out", None)).child(setting_row(
                     "Sign out of this account",
-                    if is_gmail { "Revokes Overlook’s access at Google and deletes the stored sign-in. Downloaded mail stays on this device until you sign in again. Requires internet." } else if oauth.is_some() { "Deletes the stored Microsoft sign-in from the system keyring. Downloaded mail stays on this device until you sign in again. Microsoft can’t revoke a single sign-in for an app; to remove Overlook’s access there too, use your Microsoft account’s app permissions." } else if account.provider == ProviderKind::Mailflare { "Deletes the stored API key from the system keyring. Downloaded mail stays on this device until you enter a key again. To revoke the key itself, delete it on your Mailflare server’s API keys page." } else { "Deletes the stored password from the system keyring. Downloaded mail stays on this device until you sign in again." },
+                    if is_gmail { "Revokes Aturmail’s access at Google and deletes the stored sign-in. Downloaded mail stays on this device until you sign in again. Requires internet." } else if oauth.is_some() { "Deletes the stored Microsoft sign-in from the system keyring. Downloaded mail stays on this device until you sign in again. Microsoft can’t revoke a single sign-in for an app; to remove Aturmail’s access there too, use your Microsoft account’s app permissions." } else if account.provider == ProviderKind::Mailflare { "Deletes the stored API key from the system keyring. Downloaded mail stays on this device until you enter a key again. To revoke the key itself, delete it on your Mailflare server’s API keys page." } else { "Deletes the stored password from the system keyring. Downloaded mail stays on this device until you sign in again." },
                     Button::new("settings-sign-out").small().label("Sign out").on_click(cx.listener(move |this, _, window, cx| {
                         this.close_settings(window, cx);
                         this.sign_out_account(sign_out_id.clone(), None, window, cx);
@@ -1362,7 +1362,7 @@ impl MailWindow {
                 Combobox::new(&self.settings.as_ref().expect("settings is open").time_zone).small().w(px(260.)).disabled(self.time_zone_pending).placeholder("Time zone").menu_width(px(320.)).menu_max_h(px(280.)).search_placeholder("Search city or time zone").into_any_element(),
             ))
             .child(setting_row(
-                "Open Overlook in",
+                "Open Aturmail in",
                 "",
                 choice(&[("Mail", StartupModule::Mail), ("Calendar", StartupModule::Calendar), ("Last used", StartupModule::LastUsed)], prefs.startup_module, cx, |this, v, _w, cx| {
                     this.prefs.startup_module = v;
@@ -1388,15 +1388,15 @@ impl MailWindow {
             .child(section("Running in the background", None))
             .child(setting_row(
                 "Keep running when the window is closed",
-                "Keep checking mail and calendars after you close Overlook’s windows. Use the tray or app launcher to reopen it. Ctrl+Q quits.",
+                "Keep checking mail and calendars after you close Aturmail’s windows. Use the tray or app launcher to reopen it. Ctrl+Q quits.",
                 Switch::new("pref-keep-running").checked(prefs.keep_running).on_click(cx.listener(|this, checked: &bool, _w, cx| {
                     this.prefs.keep_running = *checked;
                     this.save_prefs(cx);
                 })).into_any_element(),
             ))
             .child(setting_row(
-                "Start Overlook when you log in",
-                if prefs.keep_running { "Starts without a window, ready with notifications and reminders." } else { "Opens the Overlook window when you log in." },
+                "Start Aturmail when you log in",
+                if prefs.keep_running { "Starts without a window, ready with notifications and reminders." } else { "Opens the Aturmail window when you log in." },
                 Switch::new("pref-start-at-login").checked(crate::autostart::enabled()).on_click(cx.listener(|_this, checked: &bool, window, cx| {
                     if let Err(e) = crate::autostart::set_enabled(*checked) {
                         crate::ui::toast(window, cx, crate::notify::Level::Error, format!("Couldn’t change starting at login: {e}"));
@@ -1408,7 +1408,7 @@ impl MailWindow {
             .when(crate::notify::omarchy_available(), |d| {
                 d.child(setting_row(
                     "Show in Omarchy notifications",
-                    "Messages such as Sent, sync errors and warnings also appear in Omarchy’s notification center; clicking one brings Overlook forward.",
+                    "Messages such as Sent, sync errors and warnings also appear in Omarchy’s notification center; clicking one brings Aturmail forward.",
                     Switch::new("pref-omarchy-notify").checked(prefs.omarchy_notifications).on_click(cx.listener(|this, checked: &bool, _w, cx| {
                         this.prefs.omarchy_notifications = *checked;
                         this.save_prefs(cx);
@@ -1439,7 +1439,7 @@ impl MailWindow {
             .child(section("Synchronization", None))
             .child(setting_row(
                 "Check for changes every",
-                "Changes you make are sent immediately; this is how often Overlook looks for new mail and events.",
+                "Changes you make are sent immediately; this is how often Aturmail looks for new mail and events.",
                 choice(&[("30 seconds", 30u32), ("1 minute", 60), ("5 minutes", 300), ("15 minutes", 900)], prefs.sync_interval_secs, cx, |this, v, _w, cx| {
                     this.prefs.sync_interval_secs = v;
                     this.save_prefs(cx);
@@ -1595,7 +1595,7 @@ impl MailWindow {
             .gap(px(22.))
             .child(section("Preview", Some("Changes apply across every window immediately.")))
             .child(preview)
-            .child(section("Interface", Some("Controls the sidebar, toolbars, calendar, contacts, dialogs, and controls throughout Overlook.")))
+            .child(section("Interface", Some("Controls the sidebar, toolbars, calendar, contacts, dialogs, and controls throughout Aturmail.")))
             .child(setting_row(
                 "Interface font",
                 "Typeface used across the application interface.",
@@ -2019,7 +2019,7 @@ impl MailWindow {
         let data_dir = crate::data_dir();
         let data_dir_text = data_dir.display().to_string();
         let config = if crate::google_signin::uses_built_in_client() {
-            "Built into Overlook".to_owned()
+            "Built into Aturmail".to_owned()
         } else {
             crate::google_signin::client_config_path().display().to_string()
         };
@@ -2034,14 +2034,14 @@ impl MailWindow {
                     .child(super::brand_tile(44.))
                     .child(
                         v_flex()
-                            .child(div().font_family("Source Serif 4 Display").text_size(px(26.)).child("Overlook"))
-                            .child(div().text_size(crate::ui::ui_px(13.)).text_color(p.muted).child("A clear view of what matters. Thoughtfully made for Linux."))
-                            .child(div().text_size(crate::ui::ui_px(12.)).text_color(p.muted).child(format!("Version {} · by Last Refuge", env!("CARGO_PKG_VERSION")))),
+                            .child(div().font_family("Source Serif 4 Display").text_size(px(26.)).child("Aturmail"))
+                            .child(div().text_size(crate::ui::ui_px(13.)).text_color(p.muted).child("All your mail, in order. Made for Linux and macOS."))
+                            .child(div().text_size(crate::ui::ui_px(12.)).text_color(p.muted).child(format!("Version {} · by Atur", env!("CARGO_PKG_VERSION")))),
                     ),
             )
             .child(section("Updates", None))
             .child(setting_row(
-                &format!("Overlook {} · {}", crate::updater::CURRENT_VERSION, self.update.install.describe()),
+                &format!("Aturmail {} · {}", crate::updater::CURRENT_VERSION, self.update.install.describe()),
                 self.update.last_result.as_deref().unwrap_or("Not checked yet."),
                 h_flex()
                     .gap(px(6.))
@@ -2063,8 +2063,8 @@ impl MailWindow {
                 })).into_any_element(),
             ))
             .child(section("Links", None))
-            .child(setting_row("Last Refuge", "", Button::new("about-site").ghost().small().icon(icon("external-link").size(px(14.))).label("lastrefuge.ai").on_click(|_, _, cx| cx.open_url("https://lastrefuge.ai/")).into_any_element()))
-            .child(setting_row("Source", "", Button::new("about-repo").ghost().small().icon(icon("external-link").size(px(14.))).label("github.com/last-refuge/overlook").on_click(|_, _, cx| cx.open_url("https://github.com/last-refuge/overlook")).into_any_element()))
+            .child(setting_row("Atur", "", Button::new("about-site").ghost().small().icon(icon("external-link").size(px(14.))).label("diatur.com").on_click(|_, _, cx| cx.open_url("https://diatur.com/")).into_any_element()))
+            .child(setting_row("Based on Overlook by Last Refuge (MIT)", "", Button::new("about-repo").ghost().small().icon(icon("external-link").size(px(14.))).label("github.com/last-refuge/overlook").on_click(|_, _, cx| cx.open_url("https://github.com/last-refuge/overlook")).into_any_element()))
             .child(section("On this device", None))
             .child(setting_row("Mail, events, drafts, and attachments", &data_dir_text, Button::new("about-open-data").ghost().small().icon(icon("folder-open").size(px(14.))).label("Open folder").on_click(move |_, _, cx| cx.reveal_path(&data_dir)).into_any_element()))
             .child(setting_row(
@@ -2072,7 +2072,7 @@ impl MailWindow {
                 if self.accounts.iter().any(|a| a.provider == ProviderKind::Pop3) {
                     "Copies the database, downloaded POP3 messages and attachments to a folder you choose. POP3 mail exists only on this device: back it up regularly."
                 } else {
-                    "Copies the database, downloaded messages and attachments to a folder you choose. To restore, stop Overlook and replace the data folder with the copy."
+                    "Copies the database, downloaded messages and attachments to a folder you choose. To restore, stop Aturmail and replace the data folder with the copy."
                 },
                 Button::new("about-backup").small().icon(icon("hard-drive-download").size(px(14.))).label("Back up mail…").loading(self.backing_up).disabled(self.backing_up).on_click(cx.listener(|this, _, window, cx| this.back_up_mail(window, cx))).into_any_element(),
             ))
@@ -2181,7 +2181,7 @@ impl MailWindow {
             let is_gmail = account.provider == ProviderKind::Gmail;
             return vec![setting_row(
                 "Not available yet",
-                if is_gmail { "Sign in again to let Overlook manage automatic replies for this account." } else { "This account has no automatic replies." },
+                if is_gmail { "Sign in again to let Aturmail manage automatic replies for this account." } else { "This account has no automatic replies." },
                 if is_gmail {
                     Button::new("vacation-signin").small().label("Sign in again").on_click(cx.listener(move |this, _, window, cx| this.start_google_sign_in(Some(e.clone()), window, cx))).into_any_element()
                 } else {
@@ -2497,7 +2497,7 @@ pub(crate) static SETTINGS_INDEX: &[SettingEntry] = &[
     entry(GE, "Appearance", "Theme", "Follow system picks Light or Dark from your desktop setting.", "dark light mode appearance colors omarchy"),
     entry(GE, "Appearance", "Density", "Compact fits more messages on screen.", "compact comfortable spacing"),
     entry(GE, "Appearance", "Reading pane", "On the right or below the list.", "layout preview pane bottom right"),
-    entry(GE, "Appearance", "Fonts and text size", "Customize fonts and text sizes across Overlook.", "typography typeface font size zoom scale"),
+    entry(GE, "Appearance", "Fonts and text size", "Customize fonts and text sizes across Aturmail.", "typography typeface font size zoom scale"),
     entry(FO, "Interface", "Interface font", "Typeface used across the application interface.", "typography ui app family font"),
     entry(FO, "Interface", "Interface text size", "Scales text throughout menus, sidebars, headers, calendar, and settings.", "font size zoom scale ui app larger smaller"),
     entry(FO, "Interface", "Monospace font", "Used for code blocks, inline code, and the HTML signature editor.", "fixed width code font family"),
@@ -2512,15 +2512,15 @@ pub(crate) static SETTINGS_INDEX: &[SettingEntry] = &[
     entry(FO, "Composing emails", "Include font in sent emails", "Wrap outgoing HTML messages in your chosen compose font and size.", "outgoing html style font send"),
     entry(FO, "Reset", "Reset fonts to defaults", "Restore default fonts and text sizes.", "reset typography defaults"),
     entry(GE, "Start-up and time", "Time zone", "Follow the system or choose a zone.", "timezone tz city"),
-    entry(GE, "Start-up and time", "Open Overlook in", "Mail, Calendar, or the last used module.", "startup launch start"),
+    entry(GE, "Start-up and time", "Open Aturmail in", "Mail, Calendar, or the last used module.", "startup launch start"),
     entry(GE, "Start-up and time", "Time format", "12-hour or 24-hour clock.", "clock 24h 12h am pm"),
     entry(GE, "Start-up and time", "Week starts on", "Monday or Sunday.", "first day week"),
-    entry(GE, "Running in the background", "Keep running when the window is closed", "Keep checking mail and calendars after you close Overlook’s windows.", "background tray icon system tray minimize close daemon quit"),
-    entry(GE, "Running in the background", "Start Overlook when you log in", "Start at login, without a window when Overlook keeps running.", "autostart startup login boot launch"),
+    entry(GE, "Running in the background", "Keep running when the window is closed", "Keep checking mail and calendars after you close Aturmail’s windows.", "background tray icon system tray minimize close daemon quit"),
+    entry(GE, "Running in the background", "Start Aturmail when you log in", "Start at login, without a window when Aturmail keeps running.", "autostart startup login boot launch"),
     entry(GE, "Notifications", "Show in Omarchy notifications", "Messages also appear in Omarchy’s notification center.", "omarchy notification center"),
     entry(GE, "Notifications", "New mail", "Desktop notification when new mail arrives.", "notifications alert focused"),
     entry(GE, "Notifications", "Event reminders", "Show the calendar reminders window and a desktop notification when reminders are due.", "notifications alert reminder"),
-    entry(GE, "Synchronization", "Check for changes every", "How often Overlook looks for new mail and events.", "sync interval refresh poll frequency"),
+    entry(GE, "Synchronization", "Check for changes every", "How often Aturmail looks for new mail and events.", "sync interval refresh poll frequency"),
     entry(MA, "Layout", "Sidebar accounts", "Show every account’s folders, or only the account you are in.", "sidebar all accounts one at a time folders tree"),
     entry(MA, "Layout", "All Inboxes", "Show a combined inbox across your accounts in the Mail sidebar.", "unified combined all inboxes multi account"),
     entry(MA, "Layout", "Focused Inbox", "Sort the Inbox into Focused and Other.", "other inbox sort"),
@@ -2543,7 +2543,7 @@ pub(crate) static SETTINGS_INDEX: &[SettingEntry] = &[
     entry(KB, "Preset", "Reset keyboard shortcuts", "Restore every action to the active preset's defaults.", "reset keyboard shortcuts defaults overrides"),
     entry(KB, "Mail", "Customize mail shortcuts", "Override compose, reply, archive, delete, search, star, and navigation keys.", "gmail j k e c r a f s v slash hash undo shortcuts keybindings"),
     entry(AB, "Updates", "Check for updates", "From the project’s GitHub releases.", "update version upgrade automatic"),
-    entry(AB, "Links", "Source", "github.com/last-refuge/overlook", "github repository code website"),
+    entry(AB, "Links", "Based on Overlook", "github.com/last-refuge/overlook", "github repository code website"),
     entry(AB, "On this device", "Mail, events, drafts, and attachments", "Open the data folder.", "data folder storage location"),
     entry(AB, "On this device", "Back up mail", "Copies the database and messages to a folder you choose.", "backup export restore"),
     entry(AB, "On this device", "Google OAuth client", "", "oauth client config google"),

@@ -136,7 +136,7 @@ fn prepare_upload(
         .transpose()
         .map_err(storage)?
         .flatten();
-    let message_id = format!("<{}@drafts.overlook.lastrefuge.ai>", DraftId::generate());
+    let message_id = format!("<{}@drafts.aturmail.diatur.com>", DraftId::generate());
     let raw =
         overlook_provider::outgoing::build_draft_raw(account, draft, source.as_ref(), &message_id)
             .map_err(ProviderError::Rejected)?;

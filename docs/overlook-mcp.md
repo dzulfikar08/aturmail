@@ -1,9 +1,9 @@
-# Set up Overlook MCP
+# Set up Aturmail MCP
 
-Overlook's Model Context Protocol (MCP) server lets an AI client work with mail, calendar, and
-contacts in an Overlook profile. Each client gets its own token and can access only the accounts
+Aturmail's Model Context Protocol (MCP) server lets an AI client work with mail, calendar, and
+contacts in an Aturmail profile. Each client gets its own token and can access only the accounts
 and write permissions you select. For a client running on the same machine, use **stdio**. The
-client launches a small bridge that talks to the running Overlook desktop or headless process.
+client launches a small bridge that talks to the running Aturmail desktop or headless process.
 
 [Local setup](#set-up-a-local-client) · [Fictional data](#try-fictional-data) ·
 [Headless mode](#keep-a-profile-available-with-the-desktop-closed) ·
@@ -11,11 +11,11 @@ client launches a small bridge that talks to the running Overlook desktop or hea
 
 ## Set up a local client
 
-### 1. Check your Overlook installation
+### 1. Check your Aturmail installation
 
-Install Overlook on [Linux or macOS](../README.md#install). Use the absolute path to the executable
-in your client's configuration. Common locations are `~/.local/bin/overlook` for the Linux tarball,
-`/usr/bin/overlook` on Arch, and `~/Applications/Overlook.app/Contents/MacOS/overlook` on macOS.
+Install Aturmail on [Linux or macOS](../README.md#install). Use the absolute path to the executable
+in your client's configuration. Common locations are `~/.local/bin/aturmail` for the Linux tarball,
+`/usr/bin/aturmail` on Arch, and `~/Applications/Aturmail.app/Contents/MacOS/aturmail` on macOS.
 If the app is installed system-wide on macOS, look in `/Applications`.
 
 Run the following in a terminal. Replace the path with your own and keep the quotes around it.
@@ -25,19 +25,19 @@ OVERLOOK_BIN="/absolute/path/to/overlook"
 "$OVERLOOK_BIN" mcp --help
 ```
 
-The output should start with `Usage: overlook mcp <command>` and list `serve`. MCP is available in
-Overlook 2.1.0 and later. If you see the general Overlook help, update Overlook or build from current
+The output should start with `Usage: aturmail mcp <command>` and list `serve`. MCP is available in
+Aturmail 2.1.0 and later. If you see the general Aturmail help, update Aturmail or build from current
 `main` using the [Linux](../README.md#ubuntu-and-other-linux-source-builds) or
 [macOS](../README.md#build-from-source) instructions.
 
-Open Overlook and keep it running under the same OS login as your MCP client. For a live account,
+Open Aturmail and keep it running under the same OS login as your MCP client. For a live account,
 add it in **Settings → Accounts** first. MCP supports eligible IMAP and POP3 accounts and the
 fictional Sample accounts. Gmail and recognized Google endpoints are gated pending Google's data
 review. To test without connecting an account, [start an isolated sample profile](#try-fictional-data).
 
 ### 2. Create a grant
 
-1. In Overlook, open **Settings → Integrations**. Under **MCP**, enter a client name such as
+1. In Aturmail, open **Settings → Integrations**. Under **MCP**, enter a client name such as
    `my-harness`. Use a different name for each client you want to manage independently.
 2. Turn on the accounts the client should be able to see. Read access is included. Leave the
    write switches off for the first test, then add [write permissions](#supported-operations) as needed.
@@ -58,7 +58,7 @@ keep each argument in its own array entry. The value after `--client` must match
 
 If your client uses a top-level `mcpServers` object, add the copied entry under a name such as
 `overlook`. Merge it into any existing entries. The entry name is how the server shows up in the
-client. `my-harness` is the grant name that Overlook checks.
+client. `my-harness` is the grant name that Aturmail checks.
 
 ```json
 {
@@ -98,7 +98,7 @@ From Bash, paste the grant token at the silent prompt and press Enter. Start Cod
 so the bridge receives the exported token. In Codex, use `/mcp` to see the server.
 
 ```bash
-read -r -s -p 'Overlook MCP token: ' OVERLOOK_MCP_TOKEN
+read -r -s -p 'Aturmail MCP token: ' OVERLOOK_MCP_TOKEN
 printf '\n'
 export OVERLOOK_MCP_TOKEN
 codex
@@ -114,7 +114,7 @@ shell when it runs. [Claude Code MCP documentation](https://code.claude.com/docs
 claude mcp add --scope local \
   --env 'OVERLOOK_MCP_TOKEN=${OVERLOOK_MCP_TOKEN}' \
   --env 'OVERLOOK_DATA_DIR=/absolute/path/to/profile' \
-  --transport stdio overlook -- "/absolute/path/to/overlook" mcp serve --client my-harness
+  --transport stdio aturmail -- "/absolute/path/to/overlook" mcp serve --client my-harness
 ```
 
 Substitute your paths and grant name, then export the token using the same Bash prompt shown
@@ -122,7 +122,7 @@ above. Run `claude` from that shell and use `/mcp` to see the server.
 
 ### 4. Verify access
 
-Ask the client to use Overlook's `accounts_list` tool and list the accounts it can see. Compare
+Ask the client to use Aturmail's `accounts_list` tool and list the accounts it can see. Compare
 the results with the accounts selected in the grant. Then call `account_capabilities` with an
 `account_id` returned by `accounts_list`. It shows supported domains, cache status, and granted
 write permissions. Use the returned ID in tool calls. The IDs used with `mcp grant`, such as
@@ -143,7 +143,7 @@ printf 'Sample profile: %s\n' "$SAMPLE_PROFILE"
 OVERLOOK_DATA_DIR="$SAMPLE_PROFILE" "$OVERLOOK_BIN" mcp sample --offline
 ```
 
-After `Overlook MCP sample profile is ready.` appears, open a second terminal. Use the printed path
+After `Aturmail MCP sample profile is ready.` appears, open a second terminal. Use the printed path
 and create a read-only grant for both sample accounts. This captures the token in the shell without
 printing it.
 
@@ -177,8 +177,8 @@ profile paths from **Copy stdio setup**. Keep this terminal open while the clien
 OVERLOOK_DATA_DIR="/absolute/path/to/profile" "/absolute/path/to/overlook" mcp headless
 ```
 
-Wait for `Overlook MCP headless profile is ready.` and use the same client configuration and grant.
-The headless process uses Overlook's local store, provider credentials, and write queues. Keep Apple
+Wait for `Aturmail MCP headless profile is ready.` and use the same client configuration and grant.
+The headless process uses Aturmail's local store, provider credentials, and write queues. Keep Apple
 Keychain on macOS or the Secret Service keyring on Linux available so it can sync connected accounts.
 
 When you open the desktop again, it waits up to 30 seconds for the headless process to finish its
@@ -187,11 +187,11 @@ finishes. The stdio bridge uses the desktop for subsequent calls once it takes o
 during the transfer can return `profile_unavailable`. Keep the same `idempotency_key` when retrying
 a write with identical inputs.
 
-Use `Ctrl+C` in the headless terminal or run `overlook --quit` with the same profile to stop the active
+Use `Ctrl+C` in the headless terminal or run `aturmail --quit` with the same profile to stop the active
 owner. Start headless again if you want to keep using the profile after quitting the desktop. A running
 desktop already serves MCP and keeps ownership if you try to start headless for the same profile.
 
-When upgrading, quit any older desktop process before starting the new binary. Use the same Overlook
+When upgrading, quit any older desktop process before starting the new binary. Use the same Aturmail
 version for the desktop and headless commands so both participate in the profile lock.
 
 ## Manage grants from the terminal
@@ -234,20 +234,20 @@ and the write receipt contract.
 
 ## Optional Streamable HTTP deployment
 
-Use Streamable HTTP for clients that need a URL. The HTTP bridge needs a running Overlook owner
+Use Streamable HTTP for clients that need a URL. The HTTP bridge needs a running Aturmail owner
 and a grant for that profile, just like stdio. Its default listen address is `127.0.0.1:8765`.
 Use `--bind` to choose a different numeric loopback address or port.
 
 ### Local HTTP with a bearer token
 
 Create a grant for the HTTP bridge, then save the following JSON to a private configuration file.
-`grant_token` is the Overlook credential for `grant_client`. Generate a separate `bearer_token` with
+`grant_token` is the Aturmail credential for `grant_client`. Generate a separate `bearer_token` with
 `python3 -c 'import secrets; print(secrets.token_urlsafe(32))'` for the HTTP client.
 
 ```json
 {
   "grant_client": "my-harness",
-  "grant_token": "<Overlook client grant token>",
+  "grant_token": "<Aturmail client grant token>",
   "auth": {
     "mode": "loopback",
     "bearer_token": "<separate HTTP token>"
@@ -277,7 +277,7 @@ For a remote deployment, configure an HTTPS reverse proxy on the same host and a
 ```json
 {
   "grant_client": "my-remote-harness",
-  "grant_token": "<Overlook client grant token>",
+  "grant_token": "<Aturmail client grant token>",
   "auth": {
     "mode": "tls_proxy",
     "resource": "https://mcp.example.test/mcp",
@@ -297,12 +297,12 @@ The bridge returns sessionless JSON for POST requests. Authenticated GET and DEL
 
 | Symptom | What to check |
 | --- | --- |
-| No **Integrations** page or the bridge exits immediately | Run `mcp --help` against the exact `command` path from your client setup. Check that it points to a current Overlook executable and that each argument has its own entry. |
+| No **Integrations** page or the bridge exits immediately | Run `mcp --help` against the exact `command` path from your client setup. Check that it points to a current Aturmail executable and that each argument has its own entry. |
 | `profile_unavailable` | Start the desktop, headless, or sample owner under the same OS login and check that `OVERLOOK_DATA_DIR` matches its profile. If the desktop is taking over from headless, wait for it to finish opening and retry. |
 | `access_denied` | Check that the bridge received `OVERLOOK_MCP_TOKEN`, that `--client` matches the grant name, and that the grant is still active. For an individual tool call, check its account ID and required write permission. |
 | `accounts_list` is empty or an account is missing | Check the profile, the accounts selected in the grant, and the account's eligibility. The CLI can issue a grant before the account exists, but tools only return eligible accounts present in that profile. |
-| A read is stale or returns `not_cached` | Check cache status with `account_capabilities`. Let Overlook sync the profile. Sample and eligible IMAP accounts also offer `mail_refresh` for mail. |
-| `overlook mcp headless` says Overlook is already running | The desktop can keep running in the background after you close its window. Quit Overlook, including any tray instance, and start headless again. |
+| A read is stale or returns `not_cached` | Check cache status with `account_capabilities`. Let Aturmail sync the profile. Sample and eligible IMAP accounts also offer `mail_refresh` for mail. |
+| `aturmail mcp headless` says Aturmail is already running | The desktop can keep running in the background after you close its window. Quit Aturmail, including any tray instance, and start headless again. |
 | HTTP returns `401`, `403`, or `421` | Check the bearer credential or OAuth scopes, the exact request `Host`, and any `Origin` header against `allowed_origins`. |
 
 ## Maintainer verification
@@ -314,4 +314,4 @@ cargo test --workspace --locked
 python3 scripts/check-mcp-package.py /path/to/overlook-archive
 ```
 
-To qualify a live provider, use a dedicated account and separate Overlook profile that contain only test records. Give one harness a scoped grant. Start with account discovery, cached reads, and explicit provider refresh. For each supported write, check the receipt, inspect provider state, and retry the same request with the original idempotency key. Use a fictional recipient controlled by the test account owner for send tests. Record the provider, capability, and result separately from sample and loopback checks.
+To qualify a live provider, use a dedicated account and separate Aturmail profile that contain only test records. Give one harness a scoped grant. Start with account discovery, cached reads, and explicit provider refresh. For each supported write, check the receipt, inspect provider state, and retry the same request with the original idempotency key. Use a fictional recipient controlled by the test account owner for send tests. Record the provider, capability, and result separately from sample and loopback checks.

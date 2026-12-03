@@ -142,7 +142,7 @@ impl CalendarServer {
         state.resources.remove(path);
     }
 
-    /// Simulate another client; doesn't increment Overlook's observed write count.
+    /// Simulate another client; doesn't increment Aturmail's observed write count.
     pub fn put_remote(&self, path: &str, body: &str) {
         assert!(path.starts_with('/') && path.ends_with(".ics"));
         let mut state = self.state.lock().unwrap();

@@ -3,7 +3,7 @@
 //! Proton Mail Bridge, and similar local bridges, encrypt their loopback connections with a
 //! certificate they made themselves. No public authority vouches for it, so ordinary
 //! verification refuses it, and Proton asks mail apps to have the person confirm it once.
-//! Overlook does the same:
+//! Aturmail does the same:
 //!
 //! - **The pin.** [`ServerEndpoint::pinned_certificate`] holds the SHA-256 fingerprint of
 //!   the exact certificate the person trusted in the setup dialog, after

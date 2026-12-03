@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Scripted plaintext IMAP (port 1143), POP3 (port 1110) and SMTP (port 2525) servers for the
-Overlook IMAP/POP3 work.
+Aturmail IMAP/POP3 work.
 
 Not a real server: it answers the commands the provider issues with Dovecot-shaped responses
 from an in-memory mailbox. User: spike / password: secret.

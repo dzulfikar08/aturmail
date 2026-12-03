@@ -78,7 +78,7 @@ pub(super) fn run(profile: &Path, args: &[String]) -> anyhow::Result<()> {
             let listener = TcpListener::bind(bind)
                 .await
                 .context("Could not bind MCP HTTP")?;
-            eprintln!("Overlook MCP HTTP listening on {bind}{MCP_PATH}");
+            eprintln!("Aturmail MCP HTTP listening on {bind}{MCP_PATH}");
             serve(listener, bridge).await
         })
 }

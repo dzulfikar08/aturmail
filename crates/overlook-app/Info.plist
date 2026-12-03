@@ -3,13 +3,13 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleName</key>
-    <string>Overlook</string>
+    <string>Aturmail</string>
     <key>CFBundleDisplayName</key>
-    <string>Overlook</string>
+    <string>Aturmail</string>
     <key>CFBundleExecutable</key>
-    <string>overlook</string>
+    <string>aturmail</string>
     <key>CFBundleIdentifier</key>
-    <string>ai.lastrefuge.Overlook</string>
+    <string>com.atur.aturmail</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
 </dict>

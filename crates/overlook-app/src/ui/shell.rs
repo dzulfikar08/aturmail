@@ -190,7 +190,7 @@ impl MailWindow {
                             .font_family("Source Serif 4 Display")
                             .text_size(px(23.))
                             .line_height(px(30.))
-                            .child("Overlook"),
+                            .child("Aturmail"),
                     )
                 })
                 // Centre search in the space the title and account leave for it.

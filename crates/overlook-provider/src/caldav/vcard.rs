@@ -1,8 +1,8 @@
-//! vCard 3.0 and 4.0 (RFC 2426, RFC 6350): the fields Overlook shows, read from a card, and
+//! vCard 3.0 and 4.0 (RFC 2426, RFC 6350): the fields Aturmail shows, read from a card, and
 //! edits that change exactly those fields in a card from the server.
 //!
 //! An edit never rebuilds a card. It works line by line on the server's own text, so the
-//! properties Overlook doesn't model (more phones and addresses, birthdays, photos, groups,
+//! properties Aturmail doesn't model (more phones and addresses, birthdays, photos, groups,
 //! custom fields) come back exactly as they were. Only the lines a change touches are
 //! rewritten.
 
@@ -90,7 +90,7 @@ pub struct Card {
     version4: bool,
 }
 
-/// What Overlook reads from a card. `uid` and `is_group` let the caller key and filter it.
+/// What Aturmail reads from a card. `uid` and `is_group` let the caller key and filter it.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct CardFields {
     pub uid: Option<String>,
@@ -327,7 +327,7 @@ impl Card {
     }
 }
 
-/// The contact Overlook shows for a card, with the given id.
+/// The contact Aturmail shows for a card, with the given id.
 pub fn contact_from_fields(fields: &CardFields, id: String, account: overlook_core::AccountId, etag: Option<String>, updated: i64) -> Contact {
     let email = fields.emails.first().cloned().unwrap_or_default();
     let name = fields.name.clone().or_else(|| {
@@ -395,14 +395,14 @@ pub fn apply_changes(card: &str, before: &Contact, after: &Contact, now: i64) ->
     Ok(card.render())
 }
 
-/// A new vCard 3.0 for a contact made in Overlook. Version 3.0 is the one every CardDAV
+/// A new vCard 3.0 for a contact made in Aturmail. Version 3.0 is the one every CardDAV
 /// server accepts.
 pub fn new_card(contact: &Contact, uid: &str, now: i64) -> String {
     let display = contact.known_name().unwrap_or_else(|| contact.email.clone());
     let mut lines = vec![
         Line::new("BEGIN", Vec::new(), "VCARD".into()),
         Line::new("VERSION", Vec::new(), "3.0".into()),
-        Line::new("PRODID", Vec::new(), "-//Last Refuge//Overlook//EN".into()),
+        Line::new("PRODID", Vec::new(), "-//Last Refuge//Aturmail//EN".into()),
         Line::new("UID", Vec::new(), escape(uid)),
         Line::new("FN", Vec::new(), escape(&display)),
         Line::new(

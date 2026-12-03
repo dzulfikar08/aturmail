@@ -11,7 +11,7 @@ use std::time::Duration;
 pub enum Source {
     /// Thunderbird's autoconfiguration database.
     Ispdb,
-    /// Overlook's built-in table of common providers.
+    /// Aturmail's built-in table of common providers.
     Preset,
     /// The `mail.<domain>` convention many hosting panels follow; unverified.
     Guess,
@@ -97,7 +97,7 @@ pub fn preset(domain: &str, email: &str) -> Option<Suggestion> {
 pub fn unsupported(email: &str) -> Option<&'static str> {
     let domain = email.trim().rsplit('@').next().unwrap_or("").trim().trim_end_matches('.').to_ascii_lowercase();
     match domain.as_str() {
-        "hey.com" => Some("HEY doesn’t let other mail apps read or send its mail, so it can’t be added to Overlook. Use HEY’s own apps."),
+        "hey.com" => Some("HEY doesn’t let other mail apps read or send its mail, so it can’t be added to Aturmail. Use HEY’s own apps."),
         "tuta.com" | "tuta.io" | "tutanota.com" | "tutanota.de" | "tutamail.com" | "keemail.me" => Some("Tuta doesn’t offer IMAP, POP3 or SMTP, so other mail apps can’t connect to it. Use Tuta’s own apps."),
         _ => None,
     }

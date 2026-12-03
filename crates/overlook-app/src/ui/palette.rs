@@ -105,7 +105,7 @@ impl MailWindow {
             entry("Go to Mail", hint(ShortcutAction::SwitchToMail), PaletteCommand::Module(Module::Mail)),
             entry("Go to Calendar", hint(ShortcutAction::SwitchToCalendar), PaletteCommand::Module(Module::Calendar)),
             entry("Go to Contacts", hint(ShortcutAction::SwitchToContacts), PaletteCommand::Module(Module::Contacts)),
-            entry("Quit Overlook", hint(ShortcutAction::Quit), action(Box::new(QuitOverlook))),
+            entry("Quit Aturmail", hint(ShortcutAction::Quit), action(Box::new(QuitOverlook))),
         ];
         if !self.is_message_window() && self.renamable_open_folder().is_some() {
             out.push(entry("Rename folder", hint(ShortcutAction::RenameFolder), action(Box::new(RenameFolder))));

@@ -82,7 +82,7 @@ pub struct FakeFolder {
 }
 
 impl FakeFolder {
-    /// The `STATUS` items Overlook asks for.
+    /// The `STATUS` items Aturmail asks for.
     pub fn status_items(&self, condstore: bool) -> String {
         let mut items = format!("MESSAGES {} UIDNEXT {} UIDVALIDITY {}", self.messages.len(), self.next_uid, self.uidvalidity);
         if condstore {

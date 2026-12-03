@@ -9,11 +9,11 @@
 #   scripts/interop-matrix.sh "Fastmail"
 #
 # Each protocol runs only when its *_HOST is set. Passwords are read from the environment
-# and never written anywhere; test output goes to /tmp/overlook-interop-<name>.log.
+# and never written anywhere; test output goes to /tmp/aturmail-interop-<name>.log.
 set -u
 NAME="${1:-server}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-LOG="/tmp/overlook-interop-$(echo "$NAME" | tr -c 'A-Za-z0-9' '_').log"
+LOG="/tmp/aturmail-interop-$(echo "$NAME" | tr -c 'A-Za-z0-9' '_').log"
 : > "$LOG"
 row=()
 run() { # label, crate, filter

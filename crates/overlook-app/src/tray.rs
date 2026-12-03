@@ -1,7 +1,7 @@
 //! The tray icon for the life of the app. A StatusNotifierItem, which Omarchy's bar and
 //! other compatible Linux trays show: the
-//! Overlook mark, with a dot while the Inbox has unread mail, and the count in its tooltip.
-//! A click opens Overlook; the menu also opens reminders, checks for new mail, and quits.
+//! Aturmail mark, with a dot while the Inbox has unread mail, and the count in its tooltip.
+//! A click opens Aturmail; the menu also opens reminders, checks for new mail, and quits.
 //!
 //! Its D-Bus service runs on ksni's own thread. What it's asked to do goes through the same
 //! queue as a later launch's request (`single_instance::push`), so the app serves it the
@@ -13,13 +13,13 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{channel, Sender};
 use std::sync::OnceLock;
 
-const PLAIN_ICON: &str = "ai.lastrefuge.Overlook-symbolic";
-const UNREAD_ICON: &str = "ai.lastrefuge.Overlook-unread-symbolic";
+const PLAIN_ICON: &str = "com.atur.aturmail-symbolic";
+const UNREAD_ICON: &str = "com.atur.aturmail-unread-symbolic";
 
-const PLAIN_SVG: &str = include_str!("../../../branding/assets/overlook-symbolic.svg");
+const PLAIN_SVG: &str = include_str!("../../../branding/aturmail/aturmail-symbolic.svg");
 /// The symbolic mark with a dot at the top right; the ring opens around the dot, since a
 /// symbolic icon is drawn in one color.
-const UNREAD_SVG: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><path d="M 111.33 51.32 A 49 49 0 1 1 76.68 16.67" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round"/><path d="M 21 79 L 48 59 L 72 77 L 92 64 L 109 78" fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="104" cy="24" r="15" fill="currentColor"/></svg>"#;
+const UNREAD_SVG: &str = include_str!("../../../branding/aturmail/aturmail-symbolic-unread.svg");
 
 pub struct TrayIcon {
     handle: Handle<OverlookTray>,
@@ -28,7 +28,7 @@ pub struct TrayIcon {
 
 impl TrayIcon {
     /// Registers the icon. It shows as soon as a tray is there, including one that starts
-    /// after Overlook does at login.
+    /// after Aturmail does at login.
     pub fn start(unread: usize) -> Option<Self> {
         let tray = OverlookTray { unread, icon_dir: icon_dir().map(|d| d.to_string_lossy().into_owned()).unwrap_or_default() };
         match tray.assume_sni_available(true).spawn() {
@@ -205,7 +205,7 @@ impl ksni::Tray for OverlookTray {
     }
 
     fn title(&self) -> String {
-        "Overlook".into()
+        "Aturmail".into()
     }
 
     fn category(&self) -> ksni::Category {
@@ -238,11 +238,11 @@ impl ksni::Tray for OverlookTray {
             StandardItem { label: label.into(), activate: Box::new(move |_| crate::single_instance::push(line.into())), ..Default::default() }.into()
         };
         vec![
-            item("Open Overlook", crate::single_instance::SHOW),
+            item("Open Aturmail", crate::single_instance::SHOW),
             item("Calendar reminders", crate::single_instance::REMINDERS),
             item("Check for new mail", crate::single_instance::SYNC),
             MenuItem::Separator,
-            item("Quit Overlook", crate::single_instance::QUIT),
+            item("Quit Aturmail", crate::single_instance::QUIT),
         ]
     }
 
@@ -254,9 +254,9 @@ impl ksni::Tray for OverlookTray {
 
 fn tooltip(unread: usize) -> String {
     match unread {
-        0 => "Overlook".into(),
-        1 => "Overlook · 1 unread".into(),
-        n => format!("Overlook · {n} unread"),
+        0 => "Aturmail".into(),
+        1 => "Aturmail · 1 unread".into(),
+        n => format!("Aturmail · {n} unread"),
     }
 }
 
@@ -265,7 +265,7 @@ fn tooltip(unread: usize) -> String {
 fn icon_dir() -> Option<PathBuf> {
     static DIR: OnceLock<Option<PathBuf>> = OnceLock::new();
     DIR.get_or_init(|| {
-        let base = std::env::var_os("XDG_RUNTIME_DIR").map(PathBuf::from).unwrap_or_else(std::env::temp_dir).join("overlook-tray-icons");
+        let base = std::env::var_os("XDG_RUNTIME_DIR").map(PathBuf::from).unwrap_or_else(std::env::temp_dir).join("aturmail-tray-icons");
         write_icons(&base).ok()?;
         Some(base)
     })
@@ -275,7 +275,7 @@ fn icon_dir() -> Option<PathBuf> {
 /// The folder also holds each icon under its bare name, with no extension. Quickshell, which draws
 /// Omarchy's bar, falls back to `IconThemePath` by opening `<IconThemePath>/<IconName>` exactly as
 /// written, so a file called `<IconName>.svg` is never found and the bar shows its missing-icon
-/// checkerboard instead of the Overlook mark. Qt reads the SVG from the bare file by its contents.
+/// checkerboard instead of the Aturmail mark. Qt reads the SVG from the bare file by its contents.
 fn write_icons(base: &Path) -> std::io::Result<()> {
     let apps = base.join("hicolor/scalable/apps");
     std::fs::create_dir_all(&apps)?;
@@ -291,7 +291,7 @@ fn write_icons(base: &Path) -> std::io::Result<()> {
 fn pixmaps() -> &'static Vec<ksni::Icon> {
     static ICONS: OnceLock<Vec<ksni::Icon>> = OnceLock::new();
     ICONS.get_or_init(|| {
-        [&include_bytes!("../../../branding/assets/overlook-icon-32.png")[..], &include_bytes!("../../../branding/assets/overlook-icon-64.png")[..]]
+        [&include_bytes!("../../../branding/aturmail/aturmail-icon-32.png")[..], &include_bytes!("../../../branding/aturmail/aturmail-icon-64.png")[..]]
             .iter()
             .filter_map(|png| image::load_from_memory_with_format(png, image::ImageFormat::Png).ok())
             .map(|img| argb_icon(&img.to_rgba8()))
@@ -311,9 +311,9 @@ mod tests {
 
     #[test]
     fn the_tooltip_counts_unread_mail() {
-        assert_eq!(tooltip(0), "Overlook");
-        assert_eq!(tooltip(1), "Overlook · 1 unread");
-        assert_eq!(tooltip(12), "Overlook · 12 unread");
+        assert_eq!(tooltip(0), "Aturmail");
+        assert_eq!(tooltip(1), "Aturmail · 1 unread");
+        assert_eq!(tooltip(12), "Aturmail · 12 unread");
     }
 
     #[test]
@@ -327,7 +327,7 @@ mod tests {
 
     #[test]
     fn each_icon_is_written_under_its_bare_name_and_as_svg() {
-        let base = std::env::temp_dir().join(format!("overlook-tray-icons-test-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("aturmail-tray-icons-test-{}", std::process::id()));
         write_icons(&base).unwrap();
         for (name, svg) in [(PLAIN_ICON, PLAIN_SVG), (UNREAD_ICON, UNREAD_SVG)] {
             // Quickshell opens `<IconThemePath>/<IconName>` as is; other trays look for the .svg

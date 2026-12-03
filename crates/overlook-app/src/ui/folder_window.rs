@@ -36,7 +36,7 @@ impl MailWindow {
                 .update(cx, |_, window, cx| parent.update(cx, |this, cx| this.open_folder_window(account.clone(), view.clone(), window, cx)))
                 .is_ok();
             if !opened {
-                crate::ui::toast(window, cx, crate::notify::Level::Warning, "Open the main Overlook window to open folders in new windows.");
+                crate::ui::toast(window, cx, crate::notify::Level::Warning, "Open the main Aturmail window to open folders in new windows.");
             }
             return;
         }

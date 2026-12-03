@@ -1,5 +1,5 @@
 //! Native icon proof sheet, without opening a mail profile or connecting accounts.
-//! Run with: cargo run -p overlook --example icon_gallery
+//! Run with: cargo run -p aturmail --example icon_gallery
 #![allow(dead_code)]
 
 #[path = "../src/assets.rs"]
@@ -26,7 +26,7 @@ impl Render for IconGallery {
             .font_family("Inter")
             .p(px(28.))
             .gap(px(20.))
-            .child(div().text_size(px(24.)).font_weight(FontWeight::SEMIBOLD).child("Overlook · refined icons"))
+            .child(div().text_size(px(24.)).font_weight(FontWeight::SEMIBOLD).child("Aturmail · refined icons"))
             .child(div().text_size(px(13.)).child("Native vectors at actual UI sizes. Consistent outlines, subtle fills, no gradients."));
 
         for (label, resolved) in [
@@ -72,7 +72,7 @@ fn main() {
         let bounds = Bounds::centered(None, size(px(1136.), px(820.)), cx);
         cx.open_window(WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
-            app_id: Some("ai.lastrefuge.Overlook.IconGallery".into()),
+            app_id: Some("com.atur.aturmail.IconGallery".into()),
             ..Default::default()
         }, |_, cx| cx.new(|_| IconGallery)).unwrap();
         cx.activate(true);

@@ -16,7 +16,7 @@ use std::collections::HashSet;
 struct AppliedShortcuts(ShortcutPrefs);
 impl Global for AppliedShortcuts {}
 
-/// Tracks every `(keystroke, gpui_context)` pair Overlook has bound so preset switches
+/// Tracks every `(keystroke, gpui_context)` pair Aturmail has bound so preset switches
 /// and override edits can unbind stale keys via `NoAction` without calling
 /// `cx.clear_key_bindings()` (which would wipe `gpui_kit`'s internal Input/Dialog bindings).
 #[derive(Default)]
@@ -41,7 +41,7 @@ pub(crate) fn current_shortcuts(cx: &App) -> ShortcutPrefs {
         .unwrap_or_default()
 }
 
-/// Maps an `overlook_core::ShortcutContext` to Overlook's GPUI key context string.
+/// Maps an `overlook_core::ShortcutContext` to Aturmail's GPUI key context string.
 pub(crate) const fn gpui_context(ctx: ShortcutContext) -> &'static str {
     match ctx {
         ShortcutContext::Window => WINDOW_CONTEXT,
@@ -117,7 +117,7 @@ pub(crate) struct ResolvedBinding {
     pub binding: KeyBinding,
 }
 
-/// Builds the ordered list of Overlook's GPUI keybindings for `prefs`.
+/// Builds the ordered list of Aturmail's GPUI keybindings for `prefs`.
 ///
 /// Order matters in GPUI's keymap (later bindings take precedence at equal depth and are
 /// returned first by `bindings_for_action`):
@@ -173,7 +173,7 @@ pub(crate) fn build_keybindings(prefs: &ShortcutPrefs) -> Vec<ResolvedBinding> {
         }
     }
 
-    // Preserve Overlook's existing TogglePreview propagation over OpenCommandPalette's
+    // Preserve Aturmail's existing TogglePreview propagation over OpenCommandPalette's
     // secondary Ctrl+Shift+P when composer is open.
     if secondary_palette_uses_ctrl_shift_p
         || !prefs.is_claimed("ctrl-shift-p", ShortcutContext::Window)
@@ -215,7 +215,7 @@ pub(crate) fn apply_keybindings(prefs: &ShortcutPrefs, cx: &mut App) {
     let mut gpui_bindings: Vec<KeyBinding> =
         Vec::with_capacity(previous_keys.len() + resolved.len());
 
-    // Unbind any previously registered Overlook (key, context) pair that is no longer active.
+    // Unbind any previously registered Aturmail (key, context) pair that is no longer active.
     for (old_key, old_ctx) in &previous_keys {
         if !new_keys.contains(&(old_key.clone(), *old_ctx)) {
             gpui_bindings.push(KeyBinding::new(old_key, NoAction, Some(old_ctx)));
@@ -234,7 +234,7 @@ pub(crate) fn apply_keybindings(prefs: &ShortcutPrefs, cx: &mut App) {
 }
 
 /// Converts a live GPUI `Keystroke` captured from a `KeyDownEvent` into a normalized
-/// Overlook keystroke string. Returns `None` for bare modifier presses (Shift, Ctrl, Alt, Cmd).
+/// Aturmail keystroke string. Returns `None` for bare modifier presses (Shift, Ctrl, Alt, Cmd).
 pub(crate) fn keystroke_from_gpui(stroke: &Keystroke) -> Option<String> {
     let raw_key = stroke.key.as_str();
     if matches!(
@@ -817,7 +817,7 @@ mod tests {
 
     #[test]
     fn keymap_rebind_switches_presets_and_preserves_gpui_kit_input_bindings() {
-        // Simulate gpui_kit's Input bindings existing in the keymap BEFORE Overlook binds anything.
+        // Simulate gpui_kit's Input bindings existing in the keymap BEFORE Aturmail binds anything.
         let mut keymap = Keymap::default();
         keymap.add_bindings([
             KeyBinding::new("ctrl-c", gpui_kit::component::input::Copy, Some("Input")),

@@ -242,7 +242,7 @@ fn servers() -> MailServers {
     }
 }
 fn seed(uid: &str, title: &str, location: &str) -> String {
-    format!("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Overlook//Workflow fixture//EN\r\nBEGIN:VEVENT\r\nUID:{uid}\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261024T160000Z\r\nDTEND:20261024T170000Z\r\nSUMMARY:{title}\r\nLOCATION:{location}\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n")
+    format!("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Aturmail//Workflow fixture//EN\r\nBEGIN:VEVENT\r\nUID:{uid}\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261024T160000Z\r\nDTEND:20261024T170000Z\r\nSUMMARY:{title}\r\nLOCATION:{location}\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n")
 }
 fn range() -> (i64, i64) {
     let day = tz::date_start(tz::parse_date("2026-10-24").unwrap());

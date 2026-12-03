@@ -36,7 +36,7 @@ pub(super) fn folder_error(e: &ProviderError) -> String {
 }
 
 impl MailWindow {
-    /// Whether the account's folders can be changed from Overlook (Gmail and IMAP).
+    /// Whether the account's folders can be changed from Aturmail (Gmail and IMAP).
     pub(crate) fn manages_folders(&self, account: &AccountId) -> bool {
         self.providers.get(account).is_some_and(|p| p.mail.manages_folders())
     }

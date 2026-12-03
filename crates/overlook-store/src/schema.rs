@@ -343,7 +343,7 @@ CREATE TABLE caldav_outbox (
 pub fn ensure_supported(conn: &Connection) -> super::Result<i64> {
     let version: i64 = conn.query_row("PRAGMA user_version", [], |r| r.get(0))?;
     if version > MIGRATIONS.len() as i64 {
-        return Err(super::StoreError::Invalid("This database was created by a newer version of Overlook. Update Overlook before opening it.".into()));
+        return Err(super::StoreError::Invalid("This database was created by a newer version of Aturmail. Update Aturmail before opening it.".into()));
     }
     Ok(version)
 }

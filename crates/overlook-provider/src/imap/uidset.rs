@@ -1,6 +1,6 @@
 //! IMAP sequence sets (`1:5,8,10:*`) as sorted UID lists, and back.
 //!
-//! Folder cursors keep the UIDs Overlook knows about as a sequence-set string: compact in
+//! Folder cursors keep the UIDs Aturmail knows about as a sequence-set string: compact in
 //! the checkpoint, and directly usable as the argument of `UID FETCH` and `UID SEARCH`.
 
 use std::collections::BTreeSet;

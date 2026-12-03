@@ -1,12 +1,12 @@
 [Desktop Entry]
 Type=Application
-Name=Overlook
+Name=Aturmail
 GenericName=Mail Client
-Comment=A clear view of what matters. A calmer place for your mail.
-Exec=overlook %u
-Icon=ai.lastrefuge.Overlook
+Comment=All your mail, in order.
+Exec=aturmail %u
+Icon=com.atur.aturmail
 Terminal=false
 Categories=Network;Email;Office;
 MimeType=x-scheme-handler/mailto;
 Keywords=mail;email;gmail;imap;
-StartupWMClass=ai.lastrefuge.Overlook
+StartupWMClass=com.atur.aturmail

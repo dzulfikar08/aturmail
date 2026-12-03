@@ -273,8 +273,8 @@ fn tls_message(e: &SmtpError) -> &'static str {
     crate::secure_error::SECURE_CONNECTION_FAILED
 }
 
-/// The outgoing server and Overlook have no sign-in method in common.
-const NO_SHARED_MECHANISM: &str = "the outgoing server offers no sign-in method Overlook supports";
+/// The outgoing server and Aturmail have no sign-in method in common.
+const NO_SHARED_MECHANISM: &str = "the outgoing server offers no sign-in method Aturmail supports";
 
 fn auth_error(e: SmtpError) -> ProviderError {
     match e.status() {
@@ -567,7 +567,7 @@ mod tests {
         assert_eq!(server.wait_for_connections(2).len(), 2, "refused once, retried once with a refreshed token");
     }
 
-    const MESSAGE: &[u8] = b"From: Jason <jason@example.com>\r\nTo: maya@northstar.example\r\nSubject: Agenda\r\nMessage-ID: <d1@overlook.lastrefuge.ai>\r\n\r\nA few things to cover.\r\n.leading dot line\r\n";
+    const MESSAGE: &[u8] = b"From: Jason <jason@example.com>\r\nTo: maya@northstar.example\r\nSubject: Agenda\r\nMessage-ID: <d1@aturmail.diatur.com>\r\n\r\nA few things to cover.\r\n.leading dot line\r\n";
 
     #[test]
     fn sends_with_auth_plain_and_dot_stuffing() {
@@ -579,7 +579,7 @@ mod tests {
         assert_eq!(seen.mail_from.as_deref(), Some("MAIL FROM:<jason@example.com>"));
         assert_eq!(seen.rcpt, vec!["RCPT TO:<maya@northstar.example>", "RCPT TO:<alex@studio.example>"]);
         let data = String::from_utf8(seen.data.unwrap()).unwrap();
-        assert!(data.contains("Message-ID: <d1@overlook.lastrefuge.ai>"), "{data}");
+        assert!(data.contains("Message-ID: <d1@aturmail.diatur.com>"), "{data}");
         assert!(data.contains("\r\n..leading dot line\r\n"), "lines starting with a dot are stuffed: {data}");
         assert!(data.ends_with("\r\n.\r\n"));
     }
@@ -692,13 +692,13 @@ mod real_server {
             eprintln!("smtp: OVERLOOK_SMTP_TEST_TO not set; nothing sent");
             return;
         };
-        let id = format!("<interop-{}-{}@overlook.lastrefuge.ai>", std::process::id(), overlook_core::time::now());
+        let id = format!("<interop-{}-{}@aturmail.diatur.com>", std::process::id(), overlook_core::time::now());
         let message = lettre::Message::builder()
-            .from(format!("Overlook interop test <{from}>").parse().unwrap())
+            .from(format!("Aturmail interop test <{from}>").parse().unwrap())
             .to(to.parse().unwrap())
-            .subject("Overlook SMTP interoperability test")
+            .subject("Aturmail SMTP interoperability test")
             .message_id(Some(id.clone()))
-            .body(format!("Sent by Overlook's ignored real-server test over {} to {host}.\r\n.A line starting with a dot, to check dot-stuffing.\r\n", security.as_key()))
+            .body(format!("Sent by Aturmail's ignored real-server test over {} to {host}.\r\n.A line starting with a dot, to check dot-stuffing.\r\n", security.as_key()))
             .unwrap()
             .formatted();
         let reply = transport.send(&from, &[to.clone()], &message).unwrap();

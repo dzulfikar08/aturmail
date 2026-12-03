@@ -20,7 +20,7 @@ const MAX_CARDS: usize = 50_000;
 /// Each `<d:response>` in a CardDAV PROPFIND listing contributes ~15-20 XML nodes.
 const MAX_XML_NODES: u32 = (MAX_CARDS as u32) * 24;
 
-/// A contacts service Overlook recognises from an account's mail servers.
+/// A contacts service Aturmail recognises from an account's mail servers.
 #[derive(Debug, Clone, Copy)]
 pub struct ContactsService {
     pub name: &'static str,
@@ -78,7 +78,7 @@ pub static YAHOO_CONTACTS: ContactsService = ContactsService {
     name: "Yahoo",
     server_url: "https://carddav.address.yahoo.com/",
     user_name: UserName::Incoming,
-    password_note: "Uses this account’s app password. Yahoo’s contacts server has refused some apps; if it refuses Overlook, mail keeps working.",
+    password_note: "Uses this account’s app password. Yahoo’s contacts server has refused some apps; if it refuses Aturmail, mail keeps working.",
     also_approved: None,
 };
 
@@ -87,7 +87,7 @@ pub static AOL_CONTACTS: ContactsService = ContactsService {
     name: "AOL",
     server_url: "https://carddav.aol.com/",
     user_name: UserName::Incoming,
-    password_note: "Uses this account’s app password. AOL’s contacts server has refused some apps; if it refuses Overlook, mail keeps working.",
+    password_note: "Uses this account’s app password. AOL’s contacts server has refused some apps; if it refuses Aturmail, mail keeps working.",
     also_approved: None,
 };
 
@@ -141,7 +141,7 @@ pub enum CardDavError {
     #[error("The contacts server sent an incomplete or unexpected reply. Your saved contacts have been kept.")]
     InvalidResponse,
     /// Contains only the origin, never a path, query, user name or response body.
-    #[error("The contacts server pointed to a different server ({0}), which Overlook won’t send your password to.")]
+    #[error("The contacts server pointed to a different server ({0}), which Aturmail won’t send your password to.")]
     UnapprovedOrigin(String),
     #[error("The contacts download went past its time or size limit. Your saved contacts have been kept.")]
     Limit,

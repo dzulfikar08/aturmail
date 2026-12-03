@@ -84,7 +84,7 @@ struct Warm {
 static POOL: Mutex<VecDeque<Warm>> = Mutex::new(VecDeque::new());
 static POOL_WAKE: std::sync::Condvar = std::sync::Condvar::new();
 static POOL_STARTED: std::sync::Once = std::sync::Once::new();
-/// Stops the pool refilling: while Overlook runs without a window (nothing is shown, so a
+/// Stops the pool refilling: while Aturmail runs without a window (nothing is shown, so a
 /// spare Chromium is only memory), and in tests that count live processes.
 static POOL_PAUSED: AtomicBool = AtomicBool::new(false);
 
@@ -214,7 +214,7 @@ pub enum BrowserEvent {
 /// reachable only through the inherited pipe (fds 3/4): no remote-debugging port, no
 /// Chromium logging, crash reporting, or network access of its own. Chromium stays out of the
 /// system keyring: the private profile keeps no passwords, so its "Safe Storage" key would
-/// only add keyring reads that bypass Overlook's audited credentials module.
+/// only add keyring reads that bypass Aturmail's audited credentials module.
 const CHROMIUM_FLAGS: &[&str] = &[
     // Keep a 2x backing surface; CSS metrics/input remain independent.
     "--force-device-scale-factor=2", "--headless=new", "--remote-debugging-pipe", "--no-first-run", "--no-default-browser-check", "--no-startup-window",

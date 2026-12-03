@@ -2,7 +2,7 @@
 //! checks it. When the UI thread misses beats for a second or more, the stall is logged
 //! with how long it lasted, the last step the window recorded, and what the thread was
 //! doing in the kernel meanwhile on Linux (running, or waiting on a lock, the disk, the GPU…).
-//! The log goes to `overlook.log` in the data folder, so a stall can be traced after the
+//! The log goes to `aturmail.log` in the data folder, so a stall can be traced after the
 //! fact. Nothing here runs on the UI thread except `beat` and `mark`.
 
 use std::collections::BTreeMap;

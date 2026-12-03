@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 authors.workspace = true
-description = "Overlook domain model: accounts, messages, conversations, drafts, pending operations, appearance."
+description = "Aturmail domain model: accounts, messages, conversations, drafts, pending operations, appearance."
 
 [dependencies]
 serde = { workspace = true }

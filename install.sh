@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Overlook installer. A clear view of what matters.
+# Aturmail installer. A clear view of what matters.
 #
-#   curl -fsSL https://raw.githubusercontent.com/last-refuge/overlook/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/dzulfikar08/aturmail/main/install.sh | bash
 #
 # Arch Linux and Omarchy: builds a real package from source and installs it with pacman, so
 # pacman can update and remove it. Any other Linux: builds from source into ~/.local with no
@@ -12,7 +12,7 @@
 #   --ref REF       git branch or tag to build from source (default: main)
 #   --yes           do not ask for confirmation
 #   --dry-run       show what would happen and change nothing
-#   --uninstall     remove Overlook
+#   --uninstall     remove Aturmail
 #   --help          this text
 # Shared by the verified release install and the offline package smoke test.
 install_tarball() {
@@ -25,20 +25,20 @@ install_tarball() {
     roots=("$stage"/*)
     [[ ${#roots[@]} == 1 && -d ${roots[0]} ]] || { echo "Expected one top-level directory in the release tarball" >&2; exit 1; }
     source_dir=${roots[0]}
-    install -Dm755 "$source_dir/overlook" "$prefix/bin/overlook"
-    install -Dm644 "$source_dir/packaging/ai.lastrefuge.Overlook.desktop" "$prefix/share/applications/ai.lastrefuge.Overlook.desktop"
-    install -Dm644 "$source_dir/packaging/ai.lastrefuge.Overlook.metainfo.xml" "$prefix/share/metainfo/ai.lastrefuge.Overlook.metainfo.xml"
-    install -Dm644 "$source_dir/icons/overlook-app-icon.svg" "$prefix/share/icons/hicolor/scalable/apps/ai.lastrefuge.Overlook.svg"
-    for s in 16 24 32 48 64 128 256 512; do install -Dm644 "$source_dir/icons/overlook-icon-$s.png" "$prefix/share/icons/hicolor/${s}x${s}/apps/ai.lastrefuge.Overlook.png"; done
+    install -Dm755 "$source_dir/aturmail" "$prefix/bin/aturmail"
+    install -Dm644 "$source_dir/packaging/com.atur.aturmail.desktop" "$prefix/share/applications/com.atur.aturmail.desktop"
+    install -Dm644 "$source_dir/packaging/com.atur.aturmail.metainfo.xml" "$prefix/share/metainfo/com.atur.aturmail.metainfo.xml"
+    install -Dm644 "$source_dir/icons/aturmail-app-icon.svg" "$prefix/share/icons/hicolor/scalable/apps/com.atur.aturmail.svg"
+    for s in 16 24 32 48 64 128 256 512; do install -Dm644 "$source_dir/icons/aturmail-icon-$s.png" "$prefix/share/icons/hicolor/${s}x${s}/apps/com.atur.aturmail.png"; done
     command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$prefix/share/applications" || true
   ' bash "$@"
 }
 
 main() {
 
-REPO="last-refuge/overlook"
+REPO="dzulfikar08/aturmail"
 CLONE_URL="https://github.com/$REPO.git"
-PKGNAME="overlook"
+PKGNAME="aturmail"
 API_LATEST="https://api.github.com/repos/$REPO/releases/latest"
 
 # ---------------------------------------------------------------------------------------------
@@ -93,9 +93,9 @@ step() {
 
 usage() {
   cat <<'USAGE'
-Overlook installer. A clear view of what matters.
+Aturmail installer. A clear view of what matters.
 
-  curl -fsSL https://raw.githubusercontent.com/last-refuge/overlook/main/install.sh | bash
+  curl -fsSL https://raw.githubusercontent.com/dzulfikar08/aturmail/main/install.sh | bash
 
 Arch Linux and Omarchy: builds a package from source and installs it with pacman.
 Any other Linux: builds from source into ~/.local, no administrator access needed.
@@ -105,7 +105,7 @@ Any other Linux: builds from source into ~/.local, no administrator access neede
   --ref REF       git branch or tag to build from source (default: main)
   --yes           do not ask for confirmation
   --dry-run       show what would happen and change nothing
-  --uninstall     remove Overlook
+  --uninstall     remove Aturmail
   --help          this text
 USAGE
 }
@@ -159,23 +159,23 @@ if (( UNINSTALL )); then
   banner
   # One kept running in the background (or started at login) would outlive its program.
   # Only a version that knows --quit is asked: an older one would start instead.
-  if command -v overlook >/dev/null 2>&1 && overlook --help 2>/dev/null | grep -q -- '--quit'; then
-    step "Quit the running Overlook" overlook --quit
+  if command -v aturmail >/dev/null 2>&1 && aturmail --help 2>/dev/null | grep -q -- '--quit'; then
+    step "Quit the running Aturmail" aturmail --quit
   fi
-  AUTOSTART="${XDG_CONFIG_HOME:-$HOME/.config}/autostart/ai.lastrefuge.Overlook.desktop"
-  if [[ -e $AUTOSTART ]]; then step "Stop starting Overlook at login" rm -f "$AUTOSTART"; fi
+  AUTOSTART="${XDG_CONFIG_HOME:-$HOME/.config}/autostart/com.atur.aturmail.desktop"
+  if [[ -e $AUTOSTART ]]; then step "Stop starting Aturmail at login" rm -f "$AUTOSTART"; fi
   if (( IS_ARCH )) && pacman -Qi "$PKGNAME" >/dev/null 2>&1; then
     note "Removing the package needs administrator access."
-    step "Remove the overlook package" sudo pacman -Rns --noconfirm "$PKGNAME"
+    step "Remove the aturmail package" sudo pacman -Rns --noconfirm "$PKGNAME"
   else
     P=${PREFIX:-$HOME/.local}
-    step "Remove Overlook from $P" rm -f "$P/bin/overlook" "$P/share/applications/ai.lastrefuge.Overlook.desktop" \
-      "$P/share/metainfo/ai.lastrefuge.Overlook.metainfo.xml" "$P/share/icons/hicolor/scalable/apps/ai.lastrefuge.Overlook.svg" \
-      "$P"/share/icons/hicolor/*/apps/ai.lastrefuge.Overlook.png
+    step "Remove Aturmail from $P" rm -f "$P/bin/aturmail" "$P/share/applications/com.atur.aturmail.desktop" \
+      "$P/share/metainfo/com.atur.aturmail.metainfo.xml" "$P/share/icons/hicolor/scalable/apps/com.atur.aturmail.svg" \
+      "$P"/share/icons/hicolor/*/apps/com.atur.aturmail.png
   fi
-  note "Your mail, events and settings in ~/.local/share/overlook were left alone."
-  note "Sign-in tokens stay in your keyring until you remove the account inside Overlook, or delete them with your keyring tool."
-  ok "Overlook removed."; printf '\n'
+  note "Your mail, events and settings in ~/.local/share/aturmail were left alone."
+  note "Sign-in tokens stay in your keyring until you remove the account inside Aturmail, or delete them with your keyring tool."
+  ok "Aturmail removed."; printf '\n'
   exit 0
 fi
 
@@ -197,7 +197,7 @@ fi
 if (( IS_ARCH )); then
   if (( IS_OMARCHY )) && [[ "$DISTRO" != *marchy* ]]; then DISTRO="$DISTRO with Omarchy"; fi
   if [[ -n "$ASSET_URL" ]]; then
-    note "$DISTRO: installing the prebuilt package for Overlook ${LATEST_TAG#v} with pacman."
+    note "$DISTRO: installing the prebuilt package for Aturmail ${LATEST_TAG#v} with pacman."
   else
     note "$DISTRO: building a package from source and installing it with pacman."
   fi
@@ -205,7 +205,7 @@ if (( IS_ARCH )); then
 else
   P=${PREFIX:-$HOME/.local}
   if [[ -n "$ASSET_URL" ]]; then
-    note "$DISTRO: installing the prebuilt Overlook ${LATEST_TAG#v} into $P (no administrator access needed)."
+    note "$DISTRO: installing the prebuilt Aturmail ${LATEST_TAG#v} into $P (no administrator access needed)."
   else
     note "$DISTRO: building from source into $P (no administrator access needed)."
   fi
@@ -266,7 +266,7 @@ if [[ -n "$ASSET_URL" ]]; then
   fi
 fi
 if [[ -z "$ASSET_URL" ]]; then
-  step "Fetch Overlook ($REF)" git clone --depth 1 --branch "$REF" "$CLONE_URL" "$SRC"
+  step "Fetch Aturmail ($REF)" git clone --depth 1 --branch "$REF" "$CLONE_URL" "$SRC"
 fi
 
 # ---------------------------------------------------------------------------------------------
@@ -275,12 +275,12 @@ fi
 if (( IS_ARCH )) && [[ -n "$ASSET_URL" ]]; then
   note "Installing the package needs administrator access."
   step "Install with pacman" sudo pacman -U --noconfirm "$WORK/$ASSET_NAME"
-  BIN=/usr/bin/overlook
+  BIN=/usr/bin/aturmail
 elif [[ -n "$ASSET_URL" ]]; then
   P=${PREFIX:-$HOME/.local}
   step "Install into $P" install_tarball "$WORK/$ASSET_NAME" "$P"
-  BIN="$P/bin/overlook"
-  case ":$PATH:" in *":$P/bin:"*) ;; *) warn "$P/bin is not on your PATH. Add it to your shell profile to run \`overlook\` from a terminal." ;; esac
+  BIN="$P/bin/aturmail"
+  case ":$PATH:" in *":$P/bin:"*) ;; *) warn "$P/bin is not on your PATH. Add it to your shell profile to run \`aturmail\` from a terminal." ;; esac
 elif (( IS_ARCH )); then
   PKGDIR="$WORK/pkg"
   if (( ! DRY )); then
@@ -294,45 +294,45 @@ elif (( IS_ARCH )); then
   (( DRY )) || [[ -n "$PKGFILE" ]] || die "makepkg produced no package."
   note "Installing the package needs administrator access."
   step "Install with pacman" sudo pacman -U --noconfirm "$PKGFILE"
-  BIN=/usr/bin/overlook
+  BIN=/usr/bin/aturmail
 else
   P=${PREFIX:-$HOME/.local}
-  step "Build Overlook (this takes a few minutes the first time)" bash -c 'cd "$0" && cargo build --release --locked -p overlook' "$SRC"
+  step "Build Aturmail (this takes a few minutes the first time)" bash -c 'cd "$0" && cargo build --release --locked -p overlook' "$SRC"
   step "Install into $P" bash -c '
     set -e; SRC=$0; P=$1
-    install -Dm755 "$SRC/target/release/overlook" "$P/bin/overlook"
-    install -Dm644 "$SRC/packaging/ai.lastrefuge.Overlook.desktop" "$P/share/applications/ai.lastrefuge.Overlook.desktop"
-    install -Dm644 "$SRC/packaging/ai.lastrefuge.Overlook.metainfo.xml" "$P/share/metainfo/ai.lastrefuge.Overlook.metainfo.xml"
-    install -Dm644 "$SRC/branding/assets/overlook-app-icon.svg" "$P/share/icons/hicolor/scalable/apps/ai.lastrefuge.Overlook.svg"
-    for s in 16 24 32 48 64 128 256 512; do install -Dm644 "$SRC/branding/assets/overlook-icon-$s.png" "$P/share/icons/hicolor/${s}x${s}/apps/ai.lastrefuge.Overlook.png"; done
+    install -Dm755 "$SRC/target/release/aturmail" "$P/bin/aturmail"
+    install -Dm644 "$SRC/packaging/com.atur.aturmail.desktop" "$P/share/applications/com.atur.aturmail.desktop"
+    install -Dm644 "$SRC/packaging/com.atur.aturmail.metainfo.xml" "$P/share/metainfo/com.atur.aturmail.metainfo.xml"
+    install -Dm644 "$SRC/branding/aturmail/aturmail-app-icon.svg" "$P/share/icons/hicolor/scalable/apps/com.atur.aturmail.svg"
+    for s in 16 24 32 48 64 128 256 512; do install -Dm644 "$SRC/branding/aturmail/aturmail-icon-$s.png" "$P/share/icons/hicolor/${s}x${s}/apps/com.atur.aturmail.png"; done
     command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$P/share/applications" || true
     command -v gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache -q "$P/share/icons/hicolor" || true
   ' "$SRC" "$P"
-  BIN="$P/bin/overlook"
-  case ":$PATH:" in *":$P/bin:"*) ;; *) warn "$P/bin is not on your PATH. Add it to your shell profile to run \`overlook\` from a terminal." ;; esac
+  BIN="$P/bin/aturmail"
+  case ":$PATH:" in *":$P/bin:"*) ;; *) warn "$P/bin is not on your PATH. Add it to your shell profile to run \`aturmail\` from a terminal." ;; esac
 fi
 
 # ---------------------------------------------------------------------------------------------
 # Check and finish
 # ---------------------------------------------------------------------------------------------
 if (( ! DRY )); then
-  [[ -x "$BIN" ]] || die "The overlook binary was not installed at $BIN."
+  [[ -x "$BIN" ]] || die "The aturmail binary was not installed at $BIN."
 fi
 printf '\n'
-ok "Overlook is installed."
+ok "Aturmail is installed."
 if (( IS_OMARCHY )); then
-  note "Press Super+Space and type \"Overlook\", or run \`overlook\`."
+  note "Press Super+Space and type \"Aturmail\", or run \`aturmail\`."
 else
-  note "Find Overlook in your application menu, or run \`overlook\`."
+  note "Find Aturmail in your application menu, or run \`aturmail\`."
 fi
 printf '\n  %sAdd your accounts%s\n' "$BOLD" "$RESET"
-note "Overlook opens on its add-account page: choose Gmail or another service and sign in."
+note "Aturmail opens on its add-account page: choose Gmail or another service and sign in."
 note "To look around first, open the sample mailbox from the foot of that page."
 if [[ -z "$ASSET_URL" ]]; then
-  # Only release builds carry Overlook's Google sign-in; a source build needs the user's own client.
+  # Only release builds carry Aturmail's Google sign-in; a source build needs the user's own client.
   note "This copy was built from source, so Gmail needs a Google OAuth client of your own: see"
   note "\"Using your own Google Cloud project\" in the README, then save the client's JSON as"
-  note "~/.config/overlook/google-oauth-client.json."
+  note "~/.config/aturmail/google-oauth-client.json."
 fi
 printf '\n'
 

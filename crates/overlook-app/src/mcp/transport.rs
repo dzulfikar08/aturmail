@@ -282,7 +282,7 @@ impl<F: Fn(Request) -> Reply> Server<F> {
 }
 
 fn server_info() -> Implementation {
-    Implementation::new("overlook", env!("CARGO_PKG_VERSION"))
+    Implementation::new("aturmail", env!("CARGO_PKG_VERSION"))
 }
 
 fn server_config() -> InitializeResult {
@@ -304,7 +304,7 @@ fn list_tools(modern: bool) -> ListToolsResult {
     let mut catalog = vec![
         Tool::new(
             ACCOUNTS_LIST,
-            "List Overlook accounts visible to this connection.",
+            "List Aturmail accounts visible to this connection.",
             JsonObject::from_iter([
                 ("type".into(), json!("object")),
                 ("additionalProperties".into(), json!(false)),
@@ -312,7 +312,7 @@ fn list_tools(modern: bool) -> ListToolsResult {
         ),
         Tool::new(
             ACCOUNT_CAPABILITIES,
-            "Get mail, calendar, and contacts availability for an Overlook account.",
+            "Get mail, calendar, and contacts availability for an Aturmail account.",
             JsonObject::from_iter([
                 ("type".into(), json!("object")),
                 (

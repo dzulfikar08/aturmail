@@ -1,5 +1,5 @@
 //! The contacts sync against an in-memory CardDAV server: downloads, edits that keep what
-//! Overlook doesn't show, changes made elsewhere meanwhile, new and deleted contacts, and a
+//! Aturmail doesn't show, changes made elsewhere meanwhile, new and deleted contacts, and a
 //! connection that drops.
 
 use super::*;

@@ -1,4 +1,4 @@
-//! Gmail JSON to Overlook domain types.
+//! Gmail JSON to Aturmail domain types.
 //!
 //! Local ids are deterministic (`<account>:<gmail id>`) so repeated downloads update the
 //! same rows and conversations map one to one onto Gmail threads.
@@ -33,7 +33,7 @@ pub(super) fn inside_inbox(name: &str) -> Option<&str> {
     name.get(..6).filter(|p| p.eq_ignore_ascii_case("inbox/")).map(|_| &name[6..])
 }
 
-/// Maps a Gmail label. Returns `None` for Gmail-internal labels Overlook models as flags
+/// Maps a Gmail label. Returns `None` for Gmail-internal labels Aturmail models as flags
 /// or views (UNREAD, STARRED, DRAFT, IMPORTANT, CHAT, categories).
 pub fn label_from_json(account: &AccountId, v: &Value, sort_order: i32) -> Option<Label> {
     let id = v.get("id")?.as_str()?;
@@ -77,7 +77,7 @@ pub fn label_from_json(account: &AccountId, v: &Value, sort_order: i32) -> Optio
     })
 }
 
-/// Reduces a Gmail label color to one of Overlook's label color tokens.
+/// Reduces a Gmail label color to one of Aturmail's label color tokens.
 fn color_token(hex: &str) -> String {
     let rgb = u32::from_str_radix(hex.trim_start_matches('#'), 16).unwrap_or(0);
     let (r, g, b) = ((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255);

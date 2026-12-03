@@ -1,7 +1,7 @@
 //! Desktop notifications.
 //!
 //! On Omarchy they go through `omarchy-notification-send`, so they look like the rest of
-//! the desktop (a glyph instead of an icon) and clicking one focuses Overlook. Elsewhere
+//! the desktop (a glyph instead of an icon) and clicking one focuses Aturmail. Elsewhere
 //! they use the plain freedesktop notification service. Nothing here blocks the UI
 //! thread, and failures are logged only: the in-app toast is always shown as well.
 
@@ -68,7 +68,7 @@ fn split(text: &str) -> (String, String) {
     }
     match text.find(". ").or_else(|| text.find(": ")) {
         Some(i) if i < 80 => (text[..=i].trim_end_matches(['.', ':']).to_owned(), text[i + 1..].trim().to_owned()),
-        _ => ("Overlook".to_owned(), text.to_owned()),
+        _ => ("Aturmail".to_owned(), text.to_owned()),
     }
 }
 
@@ -94,7 +94,7 @@ fn send(level: Level, headline: String, body: String) {
                 };
                 // Each value is one argument, never parsed by a shell; --exec comes last.
                 let status = Command::new(sender)
-                    .args(["--app-name", "Overlook", "-g", glyph(level), "-u", urgency])
+                    .args(["--app-name", "Aturmail", "-g", glyph(level), "-u", urgency])
                     .args(omarchy_args(level, &headline, &body))
                     .stdin(Stdio::null())
                     .stdout(Stdio::null())
@@ -107,7 +107,7 @@ fn send(level: Level, headline: String, body: String) {
                 }
             }
             let result = notify_rust::Notification::new()
-                .appname("Overlook")
+                .appname("Aturmail")
                 .summary(&headline)
                 .body(&body)
                 .icon(if level == Level::Reminder { "x-office-calendar" } else { "mail-unread" })
@@ -120,17 +120,17 @@ fn send(level: Level, headline: String, body: String) {
         .ok();
 }
 
-/// Headline, description, and a click that focuses Overlook (or starts it).
+/// Headline, description, and a click that focuses Aturmail (or starts it).
 fn omarchy_args(level: Level, headline: &str, body: &str) -> Vec<String> {
     let mut args = vec![headline.to_owned()];
     if !body.is_empty() {
         args.push(body.to_owned());
     }
     if level == Level::Reminder {
-        args.extend(["--exec", "overlook", "--reminders"].map(str::to_owned));
+        args.extend(["--exec", "aturmail", "--reminders"].map(str::to_owned));
     } else {
         // Match the app's window class so a terminal titled "…omarchy-overlook" can't match it.
-        args.extend(["--exec", "omarchy-launch-or-focus", "ai.lastrefuge.Overlook", "overlook"].map(str::to_owned));
+        args.extend(["--exec", "omarchy-launch-or-focus", "com.atur.aturmail", "aturmail"].map(str::to_owned));
     }
     args
 }
@@ -148,9 +148,9 @@ mod tests {
     #[test]
     fn the_click_command_comes_last_as_separate_words() {
         let args = super::omarchy_args(super::Level::Mail, "New mail", "From Maya");
-        assert_eq!(args, vec!["New mail", "From Maya", "--exec", "omarchy-launch-or-focus", "ai.lastrefuge.Overlook", "overlook"]);
+        assert_eq!(args, vec!["New mail", "From Maya", "--exec", "omarchy-launch-or-focus", "com.atur.aturmail", "aturmail"]);
         assert_eq!(super::omarchy_args(super::Level::Info, "Hi", "")[1], "--exec");
         assert_eq!(super::omarchy_args(super::Level::Reminder, "Meeting", "Starts at 3:00 PM"),
-            vec!["Meeting", "Starts at 3:00 PM", "--exec", "overlook", "--reminders"]);
+            vec!["Meeting", "Starts at 3:00 PM", "--exec", "aturmail", "--reminders"]);
     }
 }

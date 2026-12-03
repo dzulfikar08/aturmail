@@ -2,7 +2,7 @@
 //! authorization code flow with PKCE and a loopback redirect, the token exchange, refreshes,
 //! and the account details in the ID token.
 //!
-//! Overlook is registered with Microsoft Entra as a public client (platform "Mobile and
+//! Aturmail is registered with Microsoft Entra as a public client (platform "Mobile and
 //! desktop applications", redirect URI `http://localhost`, personal and work or school
 //! accounts). A public client has no secret: its id is public, as in every desktop mail
 //! client, and PKCE protects the authorization code. Builds carry Last Refuge's registration
@@ -56,7 +56,7 @@ pub fn scopes(incoming: ServerProtocol) -> String {
         .join(" ")
 }
 
-/// Overlook's Entra app registration: which client id signs in, through which tenant.
+/// Aturmail's Entra app registration: which client id signs in, through which tenant.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ClientConfig {
     /// The registration's application (client) id. Public: no secret goes with it.

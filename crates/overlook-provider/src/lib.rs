@@ -357,7 +357,7 @@ pub trait MailProvider: Send + Sync {
         Box::pin(async { Err(ProviderError::Rejected("this account cannot download attachments".into())) })
     }
 
-    /// Whether folders (labels) can be created, renamed and deleted from Overlook. These are
+    /// Whether folders (labels) can be created, renamed and deleted from Aturmail. These are
     /// done online, not queued: the server picks the new folder's identity.
     fn manages_folders(&self) -> bool { false }
 
@@ -420,7 +420,7 @@ pub fn folder_name_problem(name: &str, delimiter: &str) -> Option<String> {
 
 /// Deterministic Message-ID for a draft, so an interrupted send can be reconciled.
 pub fn draft_message_id(draft: &Draft) -> String {
-    format!("<{}@overlook.lastrefuge.ai>", draft.id)
+    format!("<{}@aturmail.diatur.com>", draft.id)
 }
 
 /// Backoff schedule for temporary failures: 2s, 5s, 15s, 60s, then every 5 minutes.

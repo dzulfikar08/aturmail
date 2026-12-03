@@ -12,7 +12,7 @@ use jiff::{
 use overlook_core::*;
 use std::collections::HashSet;
 
-const INVALID: CalDavError = CalDavError::InvalidResponse("The server returned calendar data Overlook could not read safely. Your cached events have been kept.");
+const INVALID: CalDavError = CalDavError::InvalidResponse("The server returned calendar data Aturmail could not read safely. Your cached events have been kept.");
 
 fn one<'a>(properties: &'a [Property], name: &str) -> Result<Option<&'a Property>, CalDavError> {
     let mut found = properties

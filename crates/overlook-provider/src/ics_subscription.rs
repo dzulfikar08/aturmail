@@ -94,7 +94,7 @@ fn fetch_ics_with_policy(
 
     let mut current = initial;
     let mut visited = HashSet::new();
-    let user_agent = concat!("Overlook/", env!("CARGO_PKG_VERSION"));
+    let user_agent = concat!("Aturmail/", env!("CARGO_PKG_VERSION"));
 
     for _ in 0..=MAX_REDIRECTS {
         if !visited.insert(current.to_string()) {

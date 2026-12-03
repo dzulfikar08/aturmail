@@ -1,6 +1,6 @@
 //! Standards-based read receipts (RFC 8098 Message Disposition Notifications).
 //!
-//! Overlook never embeds tracking pixels. When a user explicitly opts in on a message,
+//! Aturmail never embeds tracking pixels. When a user explicitly opts in on a message,
 //! outgoing MIME adds a `Disposition-Notification-To` header (RFC 8098 §2.1). Whether a
 //! receipt is returned depends entirely on the recipient's mail client and mail provider
 //! policy. Incoming `message/disposition-notification` reports are parsed here so the UI
@@ -19,7 +19,7 @@ pub const REQUEST_READ_RECEIPT_LABEL: &str = "Request read receipt";
 pub const REQUEST_READ_RECEIPT_ACTIVE_LABEL: &str = "Read receipt requested";
 
 /// Explanation shown in the composer tooltip for the opt-in toggle.
-pub const REQUEST_READ_RECEIPT_TOOLTIP: &str = "Adds a standards-based RFC 8098 read receipt request to this message. Delivery of a receipt depends on the recipient's mail client and provider policy; Overlook does not use tracking pixels.";
+pub const REQUEST_READ_RECEIPT_TOOLTIP: &str = "Adds a standards-based RFC 8098 read receipt request to this message. Delivery of a receipt depends on the recipient's mail client and provider policy; Aturmail does not use tracking pixels.";
 
 /// Canonical, truthful label for a confirmed RFC 8098 `displayed` receipt.
 pub const CONFIRMED_READ_RECEIPT_LABEL: &str = "Read receipt from the recipient's mail client";
@@ -287,7 +287,7 @@ mod tests {
         let mdn = "\
 Reporting-UA: mail.northstar.example; Mozilla Thunderbird 128.0\r\n\
 Final-Recipient: rfc822; maya@northstar.example\r\n\
-Original-Message-ID: <draft-42@overlook.lastrefuge.ai>\r\n\
+Original-Message-ID: <draft-42@aturmail.diatur.com>\r\n\
 Disposition: manual-action/MDN-sent-manually; displayed\r\n";
 
         let receipt = parse_mdn(mdn).expect("valid RFC 8098 MDN parses");
@@ -295,7 +295,7 @@ Disposition: manual-action/MDN-sent-manually; displayed\r\n";
         assert_eq!(receipt.disposition_type, ReadReceiptDisposition::Displayed);
         assert_eq!(
             receipt.original_message_id.as_deref(),
-            Some("<draft-42@overlook.lastrefuge.ai>")
+            Some("<draft-42@aturmail.diatur.com>")
         );
         assert_eq!(
             receipt.final_recipient.as_deref(),
@@ -323,7 +323,7 @@ Disposition: manual-action/MDN-sent-manually; displayed\r\n";
             "reporting-ua: outlook.office365.com;\r\n",
             "  Microsoft Outlook 16.0\r\n",
             "original-recipient: rfc822; <alex@studio.example>\r\n",
-            "original-message-id: bare-id@overlook.lastrefuge.ai\r\n",
+            "original-message-id: bare-id@aturmail.diatur.com\r\n",
             "disposition: automatic-action/MDN-sent-automatically; deleted/error\r\n",
         );
 
@@ -332,7 +332,7 @@ Disposition: manual-action/MDN-sent-manually; displayed\r\n";
         assert_eq!(receipt.disposition_type, ReadReceiptDisposition::Deleted);
         assert_eq!(
             receipt.original_message_id.as_deref(),
-            Some("<bare-id@overlook.lastrefuge.ai>")
+            Some("<bare-id@aturmail.diatur.com>")
         );
         assert_eq!(
             receipt.final_recipient.as_deref(),

@@ -1,6 +1,6 @@
-//! Which service an account is with, pictured: the service's own logo where Overlook has
-//! one (`branding/providers/`, the same marks as the welcome screen), Overlook's IMAP or
-//! POP3 icon for any other server, and Overlook's own mark for the sample account.
+//! Which service an account is with, pictured: the service's own logo where Aturmail has
+//! one (`branding/providers/`, the same marks as the welcome screen), Aturmail's IMAP or
+//! POP3 icon for any other server, and Aturmail's own mark for the sample account.
 
 use crate::assets::{color_icon, ColorIcon};
 use crate::theme::Palette;
@@ -15,9 +15,9 @@ pub(crate) enum AccountMark {
     /// A service's logo on a white plate, with the optical scale the welcome screen gives
     /// it: a full square like Microsoft's reads larger than a glyph at the same size.
     Logo(&'static str, f32),
-    /// One of Overlook's colour icons, for a server without a known service.
+    /// One of Aturmail's colour icons, for a server without a known service.
     Own(ColorIcon),
-    /// The sample account, which Overlook serves itself.
+    /// The sample account, which Aturmail serves itself.
     Overlook,
 }
 

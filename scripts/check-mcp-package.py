@@ -14,7 +14,7 @@ import time
 TIMEOUT = 20
 PROTOCOL = "2026-07-28"
 CLIENT = "package-smoke"
-READY = b"Overlook MCP sample profile is ready."
+READY = b"Aturmail MCP sample profile is ready."
 INSTALLER = Path(__file__).resolve().parent.parent / "install.sh"
 
 
@@ -48,13 +48,13 @@ def install_package(archive, destination, env):
             ],
             env,
         )
-        return destination / "bin/overlook"
+        return destination / "bin/aturmail"
 
     require(archive.suffix == ".zip", "Expected a Linux .tar.gz or macOS .zip release archive")
     run(["ditto", "-x", "-k", archive, destination], env)
-    bundle = destination / "Overlook.app"
+    bundle = destination / "Aturmail.app"
     run(["codesign", "--verify", "--strict", bundle], env)
-    return bundle / "Contents/MacOS/overlook"
+    return bundle / "Contents/MacOS/aturmail"
 
 
 def discover(binary, env, token):
@@ -177,7 +177,7 @@ def main():
         }
         for key in ("HOME", "XDG_RUNTIME_DIR"):
             Path(env[key]).mkdir(mode=0o700)
-        binary = install_package(archive, fixture / "Overlook install", env)
+        binary = install_package(archive, fixture / "Aturmail install", env)
         qualify(binary, fixture, env)
     print(f"Verified MCP stdio discovery and the offline sample grant in {archive.name}")
 

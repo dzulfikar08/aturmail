@@ -89,7 +89,7 @@ fn modern_tools_work_in_a_fresh_process_after_a_separate_discovery_probe() {
     assert_eq!(discovery["capabilities"], json!({"tools":{}}));
     assert_eq!(discovery["ttlMs"], 0);
     assert_eq!(discovery["cacheScope"], "private");
-    assert_eq!(discovery["_meta"][SERVER_INFO_KEY]["name"], "overlook");
+    assert_eq!(discovery["_meta"][SERVER_INFO_KEY]["name"], "aturmail");
 
     let responses = exchange_json(
         &[
@@ -128,7 +128,7 @@ fn modern_tools_work_in_a_fresh_process_after_a_separate_discovery_probe() {
         assert_eq!(response["result"]["resultType"], "complete");
         assert_eq!(
             response["result"]["_meta"][SERVER_INFO_KEY]["name"],
-            "overlook"
+            "aturmail"
         );
     }
     for response in &responses[1..] {
@@ -180,7 +180,7 @@ fn legacy_handshake_consumes_notification_and_uses_legacy_result_shapes() {
     assert_eq!(responses[0]["result"], json!({}));
     assert_eq!(responses[1]["id"], "init");
     assert_eq!(responses[1]["result"]["protocolVersion"], "2025-11-25");
-    assert_eq!(responses[1]["result"]["serverInfo"]["name"], "overlook");
+    assert_eq!(responses[1]["result"]["serverInfo"]["name"], "aturmail");
     assert_eq!(responses[2]["error"]["code"], -32600);
     assert_eq!(responses[3]["id"], 2);
     assert!(responses[3]["result"]["tools"]
