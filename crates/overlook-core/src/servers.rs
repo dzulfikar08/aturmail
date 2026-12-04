@@ -205,7 +205,7 @@ pub struct Pop3Seen {
     pub uidl: String,
     /// When the UIDL was first listed (ms since the epoch); retention counts from here.
     pub seen_at: i64,
-    /// The server no longer lists it (deleted by Overlook's retention policy or elsewhere).
+    /// The server no longer lists it (deleted by Aturmail's retention policy or elsewhere).
     pub deleted_on_server: bool,
 }
 

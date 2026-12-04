@@ -143,7 +143,7 @@ fn sample_mode_leaves_existing_desktop_database_alone() {
     assert!(!process.wait().success());
     assert!(process
         .diagnostics()
-        .contains("without an Overlook database"));
+        .contains("without an Aturmail database"));
     assert_eq!(fs::read(database).unwrap(), contents);
 }
 
@@ -364,7 +364,7 @@ fn mail_read_pagination_and_refresh_keep_message_flags_and_outbox() {
     }));
     assert_eq!(bytes["encoding"], "base64");
     let decoded = STANDARD.decode(bytes["content"].as_str().unwrap()).unwrap();
-    assert!(decoded.starts_with(b"Overlook sample mailbox attachment."));
+    assert!(decoded.starts_with(b"Aturmail sample mailbox attachment."));
     let after = client.read("mail_message_get", selector);
     assert_eq!(before["is_read"], row["is_read"]);
     assert_eq!(after["is_read"], before["is_read"]);
@@ -1000,7 +1000,7 @@ fn configured_http_and_stdio_share_one_sample_grant() {
     ));
     wait_until_ready(
         &mut http,
-        &format!("Overlook MCP HTTP listening on {bind}/mcp"),
+        &format!("Aturmail MCP HTTP listening on {bind}/mcp"),
     );
 
     let client = ureq::Agent::new_with_config(
@@ -1295,7 +1295,7 @@ fn fixture() -> TempDir {
 }
 
 fn command(profile: &Path, args: &[&str]) -> Command {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_overlook"));
+    let mut command = Command::new(env!("CARGO_BIN_EXE_aturmail"));
     command
         .args(args)
         .env("OVERLOOK_DATA_DIR", profile)
@@ -1320,7 +1320,7 @@ fn start_sample_owner(profile: &Path, offline: bool) -> Process {
         args.push("--offline");
     }
     let mut process = Process::spawn(command(profile, &args));
-    wait_until_ready(&mut process, "Overlook MCP sample profile is ready.");
+    wait_until_ready(&mut process, "Aturmail MCP sample profile is ready.");
     process
 }
 

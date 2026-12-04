@@ -231,7 +231,7 @@ async fn sync_calendar(store: &Store, provider: &dyn CalendarProvider, account: 
     set_calendar_status(store, acct, &SyncState::UpToDate);
 }
 
-pub const RATE_LIMIT_WORDING: &str = "The mail service asked Overlook to slow down. Downloading continues in about a minute.";
+pub const RATE_LIMIT_WORDING: &str = "The mail service asked Aturmail to slow down. Downloading continues in about a minute.";
 
 /// Messages downloaded in full per batch before progress is committed to the store.
 const DOWNLOAD_BATCH: usize = 10;
@@ -2867,7 +2867,7 @@ mod tests {
         let gone = gmail_message(3, true);
         let (store, account) = gmail_store(&[kept.clone(), refreshed.clone(), gone.clone()]);
         let provider = Arc::new(Metered::default());
-        // 200 new messages arrived while Overlook was closed. Of the older messages not
+        // 200 new messages arrived while Aturmail was closed. Of the older messages not
         // stored here, one was moved back to the Inbox, one archived elsewhere, and one
         // starred where it lies in the archive.
         let new: Vec<Message> = (100..300).map(|n| gmail_message(n, true)).collect();

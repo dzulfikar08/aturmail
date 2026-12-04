@@ -141,7 +141,7 @@ impl MailWindow {
         let detected = self.time_zone_prompt.as_ref()?;
         let p = *cx.palette();
         let description = format!(
-            "Your system time zone changed to {} (UTC{}). Change Overlook from {} (UTC{})?",
+            "Your system time zone changed to {} (UTC{}). Change Aturmail from {} (UTC{})?",
             tz::zone_label(detected.zone()),
             tz::in_zone(now(), detected.zone()).strftime("%:z"),
             tz::zone_label(&self.time_zone),

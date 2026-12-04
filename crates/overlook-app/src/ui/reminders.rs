@@ -44,7 +44,7 @@ impl ReminderWindow {
             ..TitleBar::window_options()
         };
         gpui_kit::open_window(options, cx, move |window, cx| {
-            window.set_window_title("Overlook Calendar Reminders");
+            window.set_window_title("Aturmail Calendar Reminders");
             cx.new(|cx| {
                 let view = Self {
                     focus: cx.focus_handle(),

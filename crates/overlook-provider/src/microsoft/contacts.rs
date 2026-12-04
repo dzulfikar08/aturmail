@@ -9,7 +9,7 @@
 //!
 //! Contacts are read from the default Contacts folder and the folders inside it. An edit is a
 //! PATCH of only the fields that changed, worked out against the server's current copy: the
-//! fields Overlook doesn't show (addresses, birthdays, other phones, categories, photos) are
+//! fields Aturmail doesn't show (addresses, birthdays, other phones, categories, photos) are
 //! never sent, so never rewritten, and the lists it does touch (email addresses, phones) keep
 //! every entry the edit didn't change.
 
@@ -86,7 +86,7 @@ pub struct GraphEmail {
     pub name: Option<String>,
 }
 
-/// The parts of an Outlook contact Overlook reads.
+/// The parts of an Outlook contact Aturmail reads.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct GraphContact {
@@ -408,7 +408,7 @@ fn text_value(value: &Option<String>) -> Value {
 
 /// The PATCH that applies an edit to the server's copy `current`: only what differs between
 /// `before` (the contact as last read) and `after` (as edited here). Empty when nothing
-/// Overlook shows changed.
+/// Aturmail shows changed.
 pub fn graph_changes(current: &GraphContact, before: &Contact, after: &Contact) -> Map<String, Value> {
     let changed = |a: &Option<String>, b: &Option<String>| clean(a) != clean(b);
     let mut patch = Map::new();

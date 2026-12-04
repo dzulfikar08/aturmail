@@ -54,7 +54,7 @@ fn connect(base_url: &str, key: &str) -> Result<(Vec<RemoteMailbox>, Option<Stri
     let client = MailflareClient::new(base_url, key)?;
     let info = client.me().map_err(|e| describe(&e))?;
     let missing = info.missing_scopes();
-    let note = (!missing.is_empty()).then(|| format!("This key lacks the {} scope{}: Overlook can’t {} with it. Create a key with read, write and send at {base_url}/api-keys.", missing.join(" and "), if missing.len() > 1 { "s" } else { "" }, missing.iter().map(|s| match *s { "read" => "read mail", "write" => "change or file mail", _ => "send mail" }).collect::<Vec<_>>().join(" or ")));
+    let note = (!missing.is_empty()).then(|| format!("This key lacks the {} scope{}: Aturmail can’t {} with it. Create a key with read, write and send at {base_url}/api-keys.", missing.join(" and "), if missing.len() > 1 { "s" } else { "" }, missing.iter().map(|s| match *s { "read" => "read mail", "write" => "change or file mail", _ => "send mail" }).collect::<Vec<_>>().join(" or ")));
     let mailboxes = client.mailboxes().map_err(|e| describe(&e))?;
     if mailboxes.is_empty() {
         return Err("The key works, but it reaches no mailbox on this server.".into());
@@ -158,7 +158,7 @@ impl MailWindow {
             return crate::ui::toast(window, cx, crate::notify::Level::Error, format!("Couldn’t save the account: {e}"));
         }
         if let Err(e) = credentials::save_password(&id, credentials::KIND_API_KEY_MAILFLARE, &key) {
-            return crate::ui::toast(window, cx, crate::notify::Level::Error, format!("{e} Overlook cannot sync this account without it."));
+            return crate::ui::toast(window, cx, crate::notify::Level::Error, format!("{e} Aturmail cannot sync this account without it."));
         }
         let email = self.accounts.iter().find(|a| a.id == id).map(|a| a.email.clone()).unwrap_or_default();
         if !self.install_mailflare_provider(&id, settings, &key, window, cx) {
@@ -214,7 +214,7 @@ impl MailWindow {
                 continue;
             }
             if let Err(e) = credentials::save_password(&id, credentials::KIND_API_KEY_MAILFLARE, &key) {
-                crate::ui::toast(window, cx, crate::notify::Level::Error, format!("{e} Overlook cannot sync {} without it.", account.email));
+                crate::ui::toast(window, cx, crate::notify::Level::Error, format!("{e} Aturmail cannot sync {} without it.", account.email));
                 continue;
             }
             if self.install_mailflare_provider(&id, settings, &key, window, cx) {
@@ -245,7 +245,7 @@ impl MailWindow {
         let mut body = v_flex()
             .gap(px(12.))
             .child(div().text_size(crate::ui::ui_px(13.)).text_color(p.muted).whitespace_normal().child(
-                "Overlook reads and sends mail through your Mailflare server’s API. Create an API key with the read, write and send scopes on the server’s API keys page (Admin → API keys). The key is kept in the system keyring.",
+                "Aturmail reads and sends mail through your Mailflare server’s API. Create an API key with the read, write and send scopes on the server’s API keys page (Admin → API keys). The key is kept in the system keyring.",
             ))
             .child(field("Server address", Input::new(&setup.url).into_any_element()))
             .child(field("API key", Input::new(&setup.key).into_any_element()));
@@ -259,7 +259,7 @@ impl MailWindow {
         }
         if let Some(found) = setup.found.as_ref() {
             body = body.child(divider(&p)).child(div().text_size(crate::ui::ui_px(13.)).font_weight(FontWeight::SEMIBOLD).child("Mailboxes")).child(
-                div().text_size(crate::ui::ui_px(12.)).text_color(p.muted).whitespace_normal().child("Each mailbox you pick becomes an account in Overlook."),
+                div().text_size(crate::ui::ui_px(12.)).text_color(p.muted).whitespace_normal().child("Each mailbox you pick becomes an account in Aturmail."),
             );
             for (i, (mailbox, on)) in found.mailboxes.iter().enumerate() {
                 let taken = self.accounts.iter().any(|a| a.id == mailflare_account_id(&mailbox.address));

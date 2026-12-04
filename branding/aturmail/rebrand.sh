@@ -38,7 +38,7 @@ mapfile -t FILES < <(git ls-files -z | tr '\0' '\n' | grep -Ev \
 
 perl -0pi -e '
   my $is_rs = $ARGV =~ /\.rs$/;
-  my $is_pkg = $ARGV =~ m{^(packaging/|scripts/make-|Makefile$|install\.sh$|\.github/)};
+  my $is_pkg = $ARGV =~ m{^(packaging/|scripts/make-|Makefile$|install\.sh$|\.github/|crates/overlook-app/Info\.plist$)};
 
   # Identity: app id, directories, Message-ID domain.
   s/ai\.lastrefuge\.Overlook/com.atur.aturmail/g;
@@ -57,6 +57,14 @@ perl -0pi -e '
   s/# Maintainer: Last Refuge <hello\@lastrefuge\.ai>/# Maintainer: Dzulfikar Ats Tsauri/g;
   s/<developer id="ai\.lastrefuge"><name>Last Refuge<\/name><\/developer>/<developer id="com.atur"><name>Atur<\/name><\/developer>/g;
   s{https://lastrefuge\.ai/}{https://diatur.com/}g;
+
+  # GitHub Actions: CI on the aturmail default branch; releases built on GitHub runners
+  # compile in the update channel (this repository) and the Google client from its secrets.
+  s/^(    branches: )\[main\]$/$1\[aturmail\]/mg if $ARGV =~ m{^\.github/workflows/ci\.yml$};
+  s/\boverlook-(?=ci-)/aturmail-/g if $is_pkg;
+  s/# Releases carry Last Refuge.s Google-verified OAuth client,/# Releases carry the Google OAuth client from the repository secrets,/g;
+  s/^(permissions:\n  contents: read\n)(?!env:)/${1}env:\n  ATURMAIL_UPDATE_REPO: \${{ github.repository }}\n/m if $ARGV =~ m{^\.github/workflows/release\.yml$};
+  s/strip_prefix\("overlook "\)/strip_prefix("aturmail ")/g;
 
   # Releases and the updater point at Aturmail, except the credit lines above.
   s{^(.*(?:about-repo|"Based on Overlook").*)$}{ (my $x = $1) =~ s/last-refuge\/overlook/\x01KEEP\x01/g; $x }gme;
@@ -88,6 +96,10 @@ perl -0pi -e '
   s/\boverlook(-launch-|-tray-icons)/aturmail$1/g;
   s/\boverlook\.log\b/aturmail.log/g;
   s/CARGO_BIN_EXE_overlook\b/CARGO_BIN_EXE_aturmail/g;
+  s/"overlook \{\}"/"aturmail {}"/g;
+  s{share/overlook\b}{share/aturmail}g;
+  s/rustc-link-arg-bin=overlook=/rustc-link-arg-bin=aturmail=/g;
+  s/\boverlook-(?=\$)/aturmail-/g if $is_pkg;
   s{"overlook/google-oauth-client\.json"}{"aturmail/google-oauth-client.json"}g;
   s/(?<![\w.\$-])(?<!crates\/)(?<!-p )overlook(?![\w-]|\.sqlite)/aturmail/g if $is_pkg;
   s/\bOverlook(?=\.(?:app|icns|iconset)\b)/Aturmail/g;
@@ -133,7 +145,7 @@ cp "$BRAND/$APP_ID.metainfo.xml" "packaging/$APP_ID.metainfo.xml"
 # --- 5. Leftovers ------------------------------------------------------------------------------
 left=$(git grep -n -I -E '\bOverlook\b|lastrefuge|last-refuge' -- crates packaging Makefile scripts install.sh docs \
   ':!crates/**/tests/**' \
-  | grep -vE 'Overlook by Last Refuge|github\.com/last-refuge/overlook|Based on Overlook|AccountMark::Overlook|Self::Overlook|^\S+:\s*Overlook,$|account_mark\.rs:[0-9]+:\s+Overlook,' || true)
+  | grep -vE 'lastrefuge\.ai now|"https://lastrefuge\.ai|https://lastrefuge\.ai</a>|LOCATION:Overlook studio|Overlook by Last Refuge|github\.com/last-refuge/overlook|Based on Overlook|AccountMark::Overlook|Self::Overlook|^\S+:\s*Overlook,$|account_mark\.rs:[0-9]+:\s+Overlook,' || true)
 if [[ -n $left ]]; then
   echo "rebrand: user-facing Overlook references left (check them):" >&2
   echo "$left" >&2

@@ -1,5 +1,5 @@
 ---
-name: Overlook
+name: Aturmail
 description: A clear view of what matters. A calm, Outlook-familiar native mail client for Linux, by Last Refuge.
 colors:
   midnight: "#101C24"
@@ -253,13 +253,13 @@ components:
     size: "16px"
 ---
 
-# Design System: Overlook
+# Design System: Aturmail
 
 ## Overview
 
 **Creative North Star: "A Clear View of What Matters"**
 
-Overlook translates an alpine overlook into a working mail client: a place to pause and see the landscape clearly. The system is two registers kept firmly apart. The working interface (mail lists, reading pane, settings, dialogs, the welcome's choices) is neutral, spacious and literal: Inter on theme surfaces, pine or glacier-blue for action, flat cards on tonal grounds. The brand register (the horizon mark, the serif wordmark, the alpine-dawn photograph, a single amber beacon) appears only at edges of the experience: title-bar lockup, welcome, About, launch materials. Mail content always outweighs branding.
+Aturmail translates an alpine overlook into a working mail client: a place to pause and see the landscape clearly. The system is two registers kept firmly apart. The working interface (mail lists, reading pane, settings, dialogs, the welcome's choices) is neutral, spacious and literal: Inter on theme surfaces, pine or glacier-blue for action, flat cards on tonal grounds. The brand register (the horizon mark, the serif wordmark, the alpine-dawn photograph, a single amber beacon) appears only at edges of the experience: title-bar lockup, welcome, About, launch materials. Mail content always outweighs branding.
 
 Density is Outlook-familiar: a three-pane workspace, 12 to 13 px Inter for metadata and lists, generous reading surfaces that stay white in every light colorway. Seven colorways (Light "Soft stone", Dark, Gray, Blue, White, Alexander, Pink, plus Follow system, which can adopt an Omarchy desktop palette) all share one icon set, one layout, one type hierarchy and one set of status colors; only color changes. The palettes are centralized in `crates/overlook-app/src/theme.rs` and tested for contrast; no screen invents its own palette.
 
@@ -277,7 +277,7 @@ Confirmed rejections, from the brand system: no bright neon, fantasy mountains, 
 A cool, mineral palette (stone, pine, slate, blue-black) warmed by ivory and one point of amber light.
 
 ### Primary
-- **Pine Action** (#3F6654): Light's action colour: primary buttons, links, active-tab text, hover edges on choice cards, the primary stroke of Overlook's colour icons. White text on it.
+- **Pine Action** (#3F6654): Light's action colour: primary buttons, links, active-tab text, hover edges on choice cards, the primary stroke of Aturmail's colour icons. White text on it.
 - **Glacier Action** (#A9CDD9): Dark's action colour, paired with Night On-Action (#10232D) text.
 
 Other colorways supply their own action: Gray `#374151`, Blue `#245A96`, White `#374151`, Alexander `#1F57A5`, Pink `#963D68` (see `theme.rs`).
@@ -330,7 +330,7 @@ These tints live with the rest of the palette in `theme.rs` (`Palette::avatar_ti
 
 ### Hierarchy
 - **Display** (400, 48px, 56px line): the welcome headline on the photograph, ivory. Max width 640px.
-- **Wordmark** (400, 22px, 30px line): the typed "Overlook" beside the brand tile in the title bar.
+- **Wordmark** (400, 22px, 30px line): the typed "Aturmail" beside the brand tile in the title bar.
 - **Headline** (Inter 600, 18px, 24px line): section heads such as "Connect your mail".
 - **Subject** (Inter 600, 24px, 32px line): the reading pane's conversation subject.
 - **Title** (Inter 600, 16px, 22px line): featured choice-card names.
@@ -416,11 +416,11 @@ The services a person can connect, each a focusable button with an accessible na
 
 ### Mark plates
 - **Logo plate:** third-party marks sit unaltered on white, with a hairline edge in light themes and none in dark. The logo fills 58% of the plate with a per-mark optical scale.
-- **Own plate:** Overlook's colour icons (68% of the plate) on the card mixed 50% toward selection.
+- **Own plate:** Aturmail's colour icons (68% of the plate) on the card mixed 50% toward selection.
 - **Beacon:** a 7px amber light, ringed 1px by the hovered card's fill, top-right of the plate; lights on hover or keyboard focus only.
 
 ### Colour icons
-Overlook's own 24-unit drawings in `branding/icons/` use consistent 1.8-unit rounded outlines and a subtle fill. No gradients, contrasting highlight edges, or tiny multicolor details. `assets.rs` paints the outline and fill as separate native SVG masks at the actual control size and display scale. The outline uses the theme's action color (on-action inside a primary button); the fill uses the same color at 12% opacity. Theme colors are applied at paint time, independently of the cached geometry. Lucide line icons are used for small glyphs such as arrows and the lock. The native `icon_gallery` example is the size, theme and state reference.
+Aturmail's own 24-unit drawings in `branding/icons/` use consistent 1.8-unit rounded outlines and a subtle fill. No gradients, contrasting highlight edges, or tiny multicolor details. `assets.rs` paints the outline and fill as separate native SVG masks at the actual control size and display scale. The outline uses the theme's action color (on-action inside a primary button); the fill uses the same color at 12% opacity. Theme colors are applied at paint time, independently of the cached geometry. Lucide line icons are used for small glyphs such as arrows and the lock. The native `icon_gallery` example is the size, theme and state reference.
 
 ### Horizon banner (welcome)
 The alpine-dawn photograph, cover-fit on a midnight base, with a midnight gradient from 82% opacity at the left to clear at 68% across so the words never rely on the photograph for legibility. Display headline and lead in ivory. A midnight veil at 60% lifts once over 1.4s with an exponential ease-out as the window opens; the words never wait for it.
@@ -434,7 +434,7 @@ On the chrome colour. The search field is centred, capped at 620px, with its Ctr
 ### Service marks
 Which service an account is with, pictured (`account_mark.rs`). It appears beside each account header in the folder pane (16px, in the rows' icon column), on the title-bar avatar (13px), and in the status bar (15px).
 - **Logo:** the provider's own mark (the same files as the welcome screen) on a white circle with a divider hairline in every theme, at 62% with its optical scale.
-- **Own:** Overlook's IMAP or POP3 colour icon at 72% on the chip colour, for servers without a known service.
+- **Own:** Aturmail's IMAP or POP3 colour icon at 72% on the chip colour, for servers without a known service.
 - **Sample account:** the brand tile.
 
 ### Command toolbar

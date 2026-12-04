@@ -3,9 +3,9 @@
 //! An offline folder is a directory the person chose. Its subfolders are subdirectories,
 //! and each message in it is the original message as downloaded from its server, saved as
 //! a standalone `.eml` file any mail program can open. A hidden manifest
-//! ([`MANIFEST`]) beside them remembers what Overlook knows that the files don't: each
+//! ([`MANIFEST`]) beside them remembers what Aturmail knows that the files don't: each
 //! message's id, conversation, and read and starred state. A folder can therefore be
-//! disconnected (forgotten by Overlook, left on disk) and opened again later, here or on
+//! disconnected (forgotten by Aturmail, left on disk) and opened again later, here or on
 //! another computer, without losing anything.
 //!
 //! In the store every offline folder is a label of the offline account
@@ -23,7 +23,7 @@ use std::collections::BTreeMap;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
-/// The hidden file in an offline folder's directory that keeps Overlook's state.
+/// The hidden file in an offline folder's directory that keeps Aturmail's state.
 pub const MANIFEST: &str = ".overlook-offline.json";
 
 /// Serves offline messages from their files.
@@ -162,7 +162,7 @@ pub fn remove_empty_dirs(dir: &Path, stop: &Path) {
 
 // --------------------------------------------------------------------- manifest
 
-/// What Overlook keeps beside an offline folder's files.
+/// What Aturmail keeps beside an offline folder's files.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Manifest {
     pub version: u32,

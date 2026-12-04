@@ -4,34 +4,34 @@ set -euo pipefail
 
 version=${1:?version}
 output=${2:?output directory}
-binary=${3:-target/release/overlook}
+binary=${3:-target/release/aturmail}
 root=$(cd "$(dirname "$0")/.." && pwd)
 arch=$(uname -m)
 [[ "$(uname -s)" == Darwin ]]
 lipo "$binary" -verify_arch "$arch"
-[[ "$("$binary" --version)" == "overlook $version" ]]
+[[ "$("$binary" --version)" == "aturmail $version" ]]
 
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
-app="$stage/Overlook.app"
+app="$stage/Aturmail.app"
 resources="$app/Contents/Resources"
-iconset="$stage/Overlook.iconset"
+iconset="$stage/Aturmail.iconset"
 mkdir -p "$app/Contents/MacOS" "$resources" "$iconset" "$output"
-install -m755 "$binary" "$app/Contents/MacOS/overlook"
+install -m755 "$binary" "$app/Contents/MacOS/aturmail"
 install -m644 "$root/crates/overlook-app/Info.plist" "$app/Contents/Info.plist"
 cp "$root/LICENSE" "$root/branding/fonts/Inter-LICENSE.txt" \
   "$root/branding/fonts/SourceSerif-LICENSE.md" "$resources/"
 
 for size in 16 32 128 256; do
-  cp "$root/branding/assets/overlook-icon-$size.png" "$iconset/icon_${size}x${size}.png"
-  cp "$root/branding/assets/overlook-icon-$((size * 2)).png" "$iconset/icon_${size}x${size}@2x.png"
+  cp "$root/branding/aturmail/aturmail-icon-$size.png" "$iconset/icon_${size}x${size}.png"
+  cp "$root/branding/aturmail/aturmail-icon-$((size * 2)).png" "$iconset/icon_${size}x${size}@2x.png"
 done
-cp "$root/branding/assets/overlook-icon-512.png" "$iconset/icon_512x512.png"
-iconutil -c icns "$iconset" -o "$resources/Overlook.icns"
+cp "$root/branding/aturmail/aturmail-icon-512.png" "$iconset/icon_512x512.png"
+iconutil -c icns "$iconset" -o "$resources/Aturmail.icns"
 
 /usr/libexec/PlistBuddy -c "Add :CFBundleShortVersionString string $version" "$app/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Add :CFBundleVersion string $version" "$app/Contents/Info.plist"
-/usr/libexec/PlistBuddy -c "Add :CFBundleIconFile string Overlook.icns" "$app/Contents/Info.plist"
+/usr/libexec/PlistBuddy -c "Add :CFBundleIconFile string Aturmail.icns" "$app/Contents/Info.plist"
 plutil -lint "$app/Contents/Info.plist"
 # Developer ID signature with the hardened runtime when MACOS_SIGN_IDENTITY names one (CI
 # imports it with scripts/macos-ci-keychain.sh); ad-hoc otherwise. One executable and no
@@ -72,6 +72,6 @@ if [[ -n ${NOTARY_KEY_PATH:-} ]]; then
   spctl --assess --type execute --verbose=2 "$app"
 fi
 
-archive="$output/overlook-$version-$arch-macos.zip"
+archive="$output/aturmail-$version-$arch-macos.zip"
 ditto -c -k --keepParent "$app" "$archive"
 printf '%s\n' "$archive"

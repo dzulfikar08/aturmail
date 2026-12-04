@@ -2,7 +2,7 @@
 # Verify the shipped OAuth clients without printing their values.
 set -euo pipefail
 
-binary=${1:?path to the Overlook binary}
+binary=${1:?path to the Aturmail binary}
 root=$(cd "$(dirname "$0")/.." && pwd)
 microsoft_id=$(sed -nE 's/.*"client_id"[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/p' \
   "$root/crates/overlook-provider/src/microsoft/microsoft-oauth-client.json")

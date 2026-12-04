@@ -1,13 +1,13 @@
 # Flatpak manifest draft. Not yet built: flatpak-builder is not installed on the
 # development machine. Validate against the Freedesktop 25.08 runtime and adjust the
 # offline cargo sources (flatpak-cargo-generator) before the first build.
-app-id: ai.lastrefuge.Overlook
+app-id: com.atur.aturmail
 runtime: org.freedesktop.Platform
 runtime-version: '25.08'
 sdk: org.freedesktop.Sdk
 sdk-extensions:
   - org.freedesktop.Sdk.Extension.rust-stable
-command: overlook
+command: aturmail
 finish-args:
   - --share=ipc
   - --share=network
@@ -19,18 +19,18 @@ finish-args:
 build-options:
   append-path: /usr/lib/sdk/rust-stable/bin
   env:
-    CARGO_HOME: /run/build/overlook/cargo
+    CARGO_HOME: /run/build/aturmail/cargo
 modules:
-  - name: overlook
+  - name: aturmail
     buildsystem: simple
     build-commands:
       - cargo --offline fetch --manifest-path Cargo.toml
       - cargo --offline build --release -p overlook
-      - install -Dm755 target/release/overlook /app/bin/overlook
-      - install -Dm644 packaging/ai.lastrefuge.Overlook.desktop /app/share/applications/ai.lastrefuge.Overlook.desktop
-      - install -Dm644 packaging/ai.lastrefuge.Overlook.metainfo.xml /app/share/metainfo/ai.lastrefuge.Overlook.metainfo.xml
-      - install -Dm644 branding/assets/overlook-app-icon.svg /app/share/icons/hicolor/scalable/apps/ai.lastrefuge.Overlook.svg
-      - for s in 16 24 32 48 64 128 256 512; do install -Dm644 branding/assets/overlook-icon-$s.png /app/share/icons/hicolor/${s}x${s}/apps/ai.lastrefuge.Overlook.png; done
+      - install -Dm755 target/release/aturmail /app/bin/aturmail
+      - install -Dm644 packaging/com.atur.aturmail.desktop /app/share/applications/com.atur.aturmail.desktop
+      - install -Dm644 packaging/com.atur.aturmail.metainfo.xml /app/share/metainfo/com.atur.aturmail.metainfo.xml
+      - install -Dm644 branding/aturmail/aturmail-app-icon.svg /app/share/icons/hicolor/scalable/apps/com.atur.aturmail.svg
+      - for s in 16 24 32 48 64 128 256 512; do install -Dm644 branding/aturmail/aturmail-icon-$s.png /app/share/icons/hicolor/${s}x${s}/apps/com.atur.aturmail.png; done
     sources:
       - type: dir
         path: ..

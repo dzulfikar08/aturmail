@@ -81,7 +81,7 @@ impl MailWindow {
         }
     }
 
-    /// The contacts service `account`'s mail is with, when Overlook knows it (Fastmail,
+    /// The contacts service `account`'s mail is with, when Aturmail knows it (Fastmail,
     /// iCloud, Yahoo, AOL, or Microsoft for an account that signs in with Microsoft). Reads
     /// from cached server metadata (never queries SQLite in render paths).
     pub(crate) fn known_contacts_service(&self, account: &Account) -> Option<&'static str> {
@@ -581,7 +581,7 @@ impl MailWindow {
                         .bg(p.chip)
                         .text_size(crate::ui::ui_px(11.))
                         .text_color(cx.palette().muted)
-                        .child("Changes stay on this device until Overlook may edit your Google Contacts.")
+                        .child("Changes stay on this device until Aturmail may edit your Google Contacts.")
                         .child(Button::new("contacts-write-signin").xsmall().label("Sign in again").on_click(cx.listener(move |this, _, window, cx| this.start_google_sign_in(Some(email.clone()), window, cx)))),
                 )
             })

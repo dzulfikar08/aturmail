@@ -1,7 +1,7 @@
-//! Overlook domain core.
+//! Aturmail domain core.
 //!
 //! This crate is independent of any UI toolkit, database, or network library. It defines
-//! the vocabulary the rest of Overlook shares: accounts, labels, folders, messages,
+//! the vocabulary the rest of Aturmail shares: accounts, labels, folders, messages,
 //! conversations, drafts, pending operations, synchronization status, and appearance
 //! preferences. It also contains pure logic that must behave identically everywhere:
 //! conversation grouping (threading by References for IMAP and POP3), truthful status wording, HTML sanitization, and theme resolution.

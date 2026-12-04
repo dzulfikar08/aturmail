@@ -244,8 +244,8 @@ impl AccountSetup {
         let then = if new { "the account can be added" } else { "these settings can be saved" };
         Some(match (self.certificate_offers.is_empty(), bridge) {
             (false, _) => format!("To {}, trust the certificate above.", if new { "add this account" } else { "save these settings" }),
-            (true, true) => format!("Overlook couldn’t check Bridge’s certificate. Make sure Proton Mail Bridge is running and signed in, then test again: {then} once you’ve trusted its certificate."),
-            (true, false) => format!("Overlook couldn’t check the certificate of the mail server on this computer. Make sure it’s running, then test again: {then} once you’ve trusted its certificate."),
+            (true, true) => format!("Aturmail couldn’t check Bridge’s certificate. Make sure Proton Mail Bridge is running and signed in, then test again: {then} once you’ve trusted its certificate."),
+            (true, false) => format!("Aturmail couldn’t check the certificate of the mail server on this computer. Make sure it’s running, then test again: {then} once you’ve trusted its certificate."),
         })
     }
 
@@ -395,9 +395,9 @@ fn certificate_offer(incoming: bool, endpoint: &ServerEndpoint, protocol: Server
 /// The test's line for a server whose certificate is offered.
 fn offer_line(what: &str, offer: &CertificateOffer) -> (bool, String) {
     if offer.changed {
-        (false, format!("{what}: the certificate at {} has changed since you trusted it, so Overlook didn’t sign in.", offer.address))
+        (false, format!("{what}: the certificate at {} has changed since you trusted it, so Aturmail didn’t sign in.", offer.address))
     } else {
-        (false, format!("{what}: {} uses a certificate it made itself, which Overlook doesn’t trust yet, so Overlook didn’t sign in.", offer.address))
+        (false, format!("{what}: {} uses a certificate it made itself, which Aturmail doesn’t trust yet, so Aturmail didn’t sign in.", offer.address))
     }
 }
 
@@ -869,7 +869,7 @@ impl MailWindow {
         let session = match providers::adopt_microsoft_sign_in(&account.id, account.provider, tokens, config) {
             Ok(session) => session,
             Err(e) => {
-                crate::ui::toast(window, cx, crate::notify::Level::Error, format!("{e} Overlook cannot keep you signed in without it."));
+                crate::ui::toast(window, cx, crate::notify::Level::Error, format!("{e} Aturmail cannot keep you signed in without it."));
                 return;
             }
         };
@@ -1034,7 +1034,7 @@ impl MailWindow {
         incoming.pinned_certificate = pin_at(&incoming, setup.trusted_incoming.as_ref());
         outgoing.pinned_certificate = pin_at(&outgoing, setup.trusted_outgoing.as_ref());
         if incoming.is_insecure_remote() || outgoing.is_insecure_remote() {
-            return Err(if setup.is_microsoft() { "Overlook will not sign in over an unencrypted connection. Choose SSL/TLS or STARTTLS." } else { "Overlook will not send your password unencrypted. Choose SSL/TLS or STARTTLS for servers other than this machine." }.into());
+            return Err(if setup.is_microsoft() { "Aturmail will not sign in over an unencrypted connection. Choose SSL/TLS or STARTTLS." } else { "Aturmail will not send your password unencrypted. Choose SSL/TLS or STARTTLS for servers other than this machine." }.into());
         }
         let (pop3, imap) = self.setup_policies(cx)?;
         let servers = MailServers { incoming, outgoing, pop3, imap, oauth: None };
@@ -1257,7 +1257,7 @@ impl MailWindow {
     }
 
     /// The question after a connection test found a server on this computer with a
-    /// certificate Overlook doesn't trust: what it is, its fingerprint, and the button.
+    /// certificate Aturmail doesn't trust: what it is, its fingerprint, and the button.
     fn render_certificate_offers(&self, setup: &AccountSetup, cx: &mut Context<Self>) -> AnyElement {
         let p = *cx.palette();
         let offers = &setup.certificate_offers;
@@ -1271,8 +1271,8 @@ impl MailWindow {
         let explanation = match (changed, bridge) {
             (true, true) => "Bridge’s certificate changes when Bridge is reinstalled or its certificate is replaced. If you didn’t expect that, another program may be answering in Bridge’s place: don’t trust it, and check Bridge first.",
             (true, false) => "A mail server’s certificate changes when the server is reinstalled or its certificate is replaced. If you didn’t expect that, another program may be answering in its place: don’t trust it.",
-            (false, true) => "Bridge encrypts its connection with a certificate it made itself, which no authority vouches for. Trust it if Proton Mail Bridge is running on this computer; to be certain, compare the fingerprint with the certificate Bridge exports from its advanced settings. Overlook will then accept this certificate, and no other, from these addresses.",
-            (false, false) => "This server on your computer encrypts with a certificate it made itself, which no authority vouches for. Trust it only if you know which program serves mail here. Overlook will then accept this certificate, and no other, from these addresses.",
+            (false, true) => "Bridge encrypts its connection with a certificate it made itself, which no authority vouches for. Trust it if Proton Mail Bridge is running on this computer; to be certain, compare the fingerprint with the certificate Bridge exports from its advanced settings. Aturmail will then accept this certificate, and no other, from these addresses.",
+            (false, false) => "This server on your computer encrypts with a certificate it made itself, which no authority vouches for. Trust it only if you know which program serves mail here. Aturmail will then accept this certificate, and no other, from these addresses.",
         };
         // Bridge's servers share one certificate: one line for each certificate.
         let mut certificates: Vec<(&str, Vec<&str>)> = Vec::new();
@@ -1370,7 +1370,7 @@ impl MailWindow {
         let bundle = match credential {
             SetupCredential::Password { incoming: password, outgoing: out_password } => {
                 if let Err(e) = credentials::save_password(&account.id, credentials::KIND_PASSWORD_INCOMING, &password) {
-                    crate::ui::toast(window, cx, crate::notify::Level::Error, format!("{e} Overlook cannot sync this account without it."));
+                    crate::ui::toast(window, cx, crate::notify::Level::Error, format!("{e} Aturmail cannot sync this account without it."));
                     return;
                 }
                 let outgoing_result = match &out_password {
@@ -1396,7 +1396,7 @@ impl MailWindow {
                     Some(signed_in) => match providers::adopt_microsoft_sign_in(&account.id, kind, signed_in.session.tokens(), signed_in.config) {
                         Ok(session) => session,
                         Err(e) => {
-                            crate::ui::toast(window, cx, crate::notify::Level::Error, format!("{e} Overlook cannot keep you signed in without it."));
+                            crate::ui::toast(window, cx, crate::notify::Level::Error, format!("{e} Aturmail cannot keep you signed in without it."));
                             return;
                         }
                     },
@@ -1498,9 +1498,9 @@ impl MailWindow {
             SetupStep::Basics if is_microsoft => v_flex()
                 .gap(px(12.))
                 .child(div().text_size(crate::ui::ui_px(13.)).text_color(p.muted).child(if is_pop3 {
-                    "For Outlook.com, Hotmail and Live addresses, and Microsoft 365 work or school accounts. You sign in with Microsoft in your browser, so Overlook never sees your password. Mail is downloaded over POP3 and kept on this device as the only copy; the sign-in Microsoft issues is kept in the system keyring."
+                    "For Outlook.com, Hotmail and Live addresses, and Microsoft 365 work or school accounts. You sign in with Microsoft in your browser, so Aturmail never sees your password. Mail is downloaded over POP3 and kept on this device as the only copy; the sign-in Microsoft issues is kept in the system keyring."
                 } else {
-                    "For Outlook.com, Hotmail and Live addresses, and Microsoft 365 work or school accounts. You sign in with Microsoft in your browser, so Overlook never sees your password. Mail is read over IMAP and sent over SMTP; the sign-in Microsoft issues is kept in the system keyring."
+                    "For Outlook.com, Hotmail and Live addresses, and Microsoft 365 work or school accounts. You sign in with Microsoft in your browser, so Aturmail never sees your password. Mail is read over IMAP and sent over SMTP; the sign-in Microsoft issues is kept in the system keyring."
                 }))
                 .children(setup.note.clone().map(|n| div().text_size(crate::ui::ui_px(12.)).text_color(p.muted).child(n)))
                 .child(field("Account name", Input::new(&setup.account_name).into_any_element()))
@@ -1524,9 +1524,9 @@ impl MailWindow {
             SetupStep::Basics => v_flex()
                 .gap(px(12.))
                 .child(div().text_size(crate::ui::ui_px(13.)).text_color(p.muted).child(if is_pop3 {
-                    "Overlook downloads mail over POP3 and sends it over SMTP. Downloaded messages are kept on this device as the only copy, so back them up from Settings → About. Your password is kept in the system keyring and never written to disk by Overlook."
+                    "Aturmail downloads mail over POP3 and sends it over SMTP. Downloaded messages are kept on this device as the only copy, so back them up from Settings → About. Your password is kept in the system keyring and never written to disk by Aturmail."
                 } else {
-                    "Overlook reads mail over IMAP and sends it over SMTP. Your password is kept in the system keyring and never written to disk by Overlook."
+                    "Aturmail reads mail over IMAP and sends it over SMTP. Your password is kept in the system keyring and never written to disk by Aturmail."
                 }))
                 .child(field("Account name", Input::new(&setup.account_name).into_any_element()))
                 .child(field("Your name", Input::new(&setup.name).into_any_element()))
@@ -1591,7 +1591,7 @@ impl MailWindow {
                             if let Some(setup) = this.account_setup.as_mut() { setup.connect_contacts = *checked; }
                             cx.notify();
                         })))
-                    .child(div().text_size(crate::ui::ui_px(12.)).text_color(p.muted).whitespace_normal().child(format!("Your {name} contacts appear in Overlook, and changes you make here go back to {name}. {note} If access is denied, mail keeps working.", name = service.name, note = service.password_note))))
+                    .child(div().text_size(crate::ui::ui_px(12.)).text_color(p.muted).whitespace_normal().child(format!("Your {name} contacts appear in Aturmail, and changes you make here go back to {name}. {note} If access is denied, mail keeps working.", name = service.name, note = service.password_note))))
                 .when(!is_pop3, |d| {
                     d.child(div().text_size(crate::ui::ui_px(13.)).font_weight(FontWeight::SEMIBOLD).pt(px(6.)).child("Folders on the server"))
                         .child(div().text_size(crate::ui::ui_px(12.)).text_color(p.muted).child("Sent, Trash and Archive are found from the server’s folder list. Name a folder here only when the server gets it wrong (paths as the server names them, like INBOX/Archive)."))

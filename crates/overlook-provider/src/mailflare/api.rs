@@ -195,7 +195,7 @@ impl MailflareClient {
     }
 
     /// `GET /me`: who the key belongs to and what the server can do. Fails with a readable
-    /// message when the server is too old for Overlook.
+    /// message when the server is too old for Aturmail.
     pub fn me(&self) -> Result<ServerInfo, ProviderError> {
         let v = self.get("me", &[]).map_err(|e| match e {
             ApiError::NotFound => ProviderError::Rejected("This doesn't look like a Mailflare server: it has no /api/v1/me.".into()),
@@ -205,7 +205,7 @@ impl MailflareClient {
         let info = ServerInfo::from_json(&v);
         if let Some(missing) = info.missing_capabilities().first() {
             return Err(ProviderError::Rejected(format!(
-                "This Mailflare server is too old for Overlook (it lacks “{missing}”). Update your Mailflare server to API version 1.1 or later."
+                "This Mailflare server is too old for Aturmail (it lacks “{missing}”). Update your Mailflare server to API version 1.1 or later."
             )));
         }
         Ok(info)
@@ -271,7 +271,7 @@ impl RemoteMailbox {
         })
     }
 
-    /// Whether Overlook can send from this mailbox as its own address.
+    /// Whether Aturmail can send from this mailbox as its own address.
     pub fn can_send(&self) -> bool {
         self.send_as.iter().any(|a| a.eq_ignore_ascii_case(&self.address))
     }

@@ -227,7 +227,7 @@ fn flush_changes(
                     .complete_caldav_change(&claimed, remote.as_ref(), false)
                     .is_err()
                 {
-                    write_error = Some(CalDavError::InvalidResponse("The upload result could not be saved. Overlook will check the server before retrying."));
+                    write_error = Some(CalDavError::InvalidResponse("The upload result could not be saved. Aturmail will check the server before retrying."));
                     break;
                 }
             }

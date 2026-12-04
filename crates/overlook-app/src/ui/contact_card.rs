@@ -1,4 +1,4 @@
-//! Contact cards: who a name in a message header is, and what Overlook knows about them.
+//! Contact cards: who a name in a message header is, and what Aturmail knows about them.
 //! Hovering a name in From, To or Cc shows the card after a short delay; clicking the name
 //! pins the same card under the header until it is clicked again.
 

@@ -1,9 +1,9 @@
-//! One running Overlook per profile. A later launch hands its request to the running
-//! instance over a Unix socket and exits: a `mailto:` link to open, `overlook --quit`, or
-//! otherwise a request to bring Overlook forward, with the launch's display variables and
+//! One running Aturmail per profile. A later launch hands its request to the running
+//! instance over a Unix socket and exits: a `mailto:` link to open, `aturmail --quit`, or
+//! otherwise a request to bring Aturmail forward, with the launch's display variables and
 //! activation token so a window hidden in the background can come back on that desktop. The
 //! listener thread queues each line and wakes the app's task (`lifecycle::serve_launches`).
-//! `overlook --reload-theme` (Omarchy's theme-set hook) tells every running profile to re-read
+//! `aturmail --reload-theme` (Omarchy's theme-set hook) tells every running profile to re-read
 //! the desktop theme.
 
 use sha2::{Digest, Sha256};
@@ -74,11 +74,11 @@ impl Drop for Owner {
 
 /// The line that asks a running instance to re-read the desktop theme.
 pub const RELOAD_THEME: &str = "overlook:reload-theme";
-/// The line a plain launch sends: show the running Overlook instead of starting another.
+/// The line a plain launch sends: show the running Aturmail instead of starting another.
 /// Tab-separated `NAME=value` pairs from `LaunchEnv` may follow.
 pub const SHOW: &str = "overlook:show";
 pub const REMINDERS: &str = "overlook:reminders";
-/// The line `overlook --quit` sends.
+/// The line `aturmail --quit` sends.
 pub const QUIT: &str = "overlook:quit";
 /// Check for new mail now (the tray icon's menu).
 pub const SYNC: &str = "overlook:sync";
@@ -201,7 +201,7 @@ fn uid() -> u32 {
 
 fn socket_dir() -> PathBuf {
     // A short, stable path works across GUI, terminal, and service environments.
-    PathBuf::from(format!("/tmp/overlook-launch-{}", uid()))
+    PathBuf::from(format!("/tmp/aturmail-launch-{}", uid()))
 }
 
 fn check_socket_dir(dir: &Path) -> io::Result<()> {
@@ -221,7 +221,7 @@ fn socket_path(profile: &Path) -> PathBuf {
 }
 
 fn check_legacy_owner(profile: &Path) -> io::Result<()> {
-    // Before the lifetime lock, Overlook used the launcher's runtime directory.
+    // Before the lifetime lock, Aturmail used the launcher's runtime directory.
     // Recognize a running copy on upgrade before opening the Store again.
     let default = crate::default_data_dir().canonicalize().ok();
     let identity = if default.as_deref() == Some(profile) {
@@ -245,7 +245,7 @@ fn check_legacy_owner(profile: &Path) -> io::Result<()> {
             .is_ok_and(|meta| meta.file_type().is_socket() && meta.uid() == uid())
             && connect(&socket).is_ok()
         {
-            return Err(io::Error::new(io::ErrorKind::AlreadyExists, "an earlier version of Overlook is running for this profile. Quit it before starting this version"));
+            return Err(io::Error::new(io::ErrorKind::AlreadyExists, "an earlier version of Aturmail is running for this profile. Quit it before starting this version"));
         }
     }
     Ok(())

@@ -67,16 +67,16 @@ pub(super) fn message_window_title(subject: Option<&str>, is_outbox: bool) -> St
         (Some(subject), true) => format!("Outbox · {subject}"),
         (Some(subject), false) => subject.to_owned(),
         (None, true) => "Outbox".to_owned(),
-        (None, false) => "Overlook · Message".to_owned(),
+        (None, false) => "Aturmail · Message".to_owned(),
     }
 }
 
 /// Title reported to the OS window manager / macOS Window menu.
 pub(super) fn os_window_title(title: &str) -> String {
-    if title.starts_with("Overlook") {
+    if title.starts_with("Aturmail") {
         title.to_owned()
     } else {
-        format!("{title} — Overlook")
+        format!("{title} — Aturmail")
     }
 }
 
@@ -197,7 +197,7 @@ impl MailWindow {
                     window,
                     cx,
                     crate::notify::Level::Warning,
-                    "Open the main Overlook window to open messages in new windows.",
+                    "Open the main Aturmail window to open messages in new windows.",
                 );
             }
             return;
@@ -814,10 +814,10 @@ mod tests {
         assert_eq!(message_window_title(Some("  Q3 Plan  "), false), "Q3 Plan");
         assert_eq!(message_window_title(Some("Invoice"), true), "Outbox · Invoice");
         assert_eq!(message_window_title(Some("   "), true), "Outbox");
-        assert_eq!(message_window_title(None, false), "Overlook · Message");
+        assert_eq!(message_window_title(None, false), "Aturmail · Message");
 
-        assert_eq!(os_window_title("Q3 Plan"), "Q3 Plan — Overlook");
-        assert_eq!(os_window_title("Overlook · Message"), "Overlook · Message");
+        assert_eq!(os_window_title("Q3 Plan"), "Q3 Plan — Aturmail");
+        assert_eq!(os_window_title("Aturmail · Message"), "Aturmail · Message");
     }
 
     #[test]

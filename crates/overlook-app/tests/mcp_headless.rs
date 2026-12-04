@@ -11,11 +11,11 @@ use overlook_store::Store;
 use serde_json::{json, Value};
 
 const TIMEOUT: Duration = Duration::from_secs(15);
-const READY: &str = "Overlook MCP headless profile is ready.";
-const SAMPLE_READY: &str = "Overlook MCP sample profile is ready.";
+const READY: &str = "Aturmail MCP headless profile is ready.";
+const SAMPLE_READY: &str = "Aturmail MCP sample profile is ready.";
 
 fn command(profile: &Path, args: &[&str]) -> Command {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_overlook"));
+    let mut command = Command::new(env!("CARGO_BIN_EXE_aturmail"));
     command
         .args(args)
         .env("OVERLOOK_DATA_DIR", profile)
@@ -210,7 +210,7 @@ fn signals_preserve_cached_accounts_and_opaque_ids_in_the_real_profile() {
     }
     let mut sample = Process::spawn(command(&profile, &["mcp", "sample", "--offline"]));
     assert!(!sample.wait().success());
-    assert!(sample.stderr().contains("without an Overlook database"));
+    assert!(sample.stderr().contains("without an Aturmail database"));
     assert!(!profile.join(".mcp/sample.sqlite").exists());
 }
 

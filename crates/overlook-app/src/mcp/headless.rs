@@ -43,7 +43,7 @@ pub(super) fn run(profile: &Path) -> Result<()> {
     restrict_to_owner(profile);
     let mut owner = single_instance::listen(profile, Role::Headless)
         .context("could not claim the desktop profile")?
-        .context("Overlook is already running for this profile")?;
+        .context("Aturmail is already running for this profile")?;
     init_logging();
     crate::install_panic_hook();
 
@@ -92,7 +92,7 @@ pub(super) fn run(profile: &Path) -> Result<()> {
         }
     };
 
-    eprintln!("Overlook MCP headless profile is ready.");
+    eprintln!("Aturmail MCP headless profile is ready.");
     runtime.block_on(async {
         let mut timer = tokio::time::interval(POLL);
         loop {

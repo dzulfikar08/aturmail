@@ -1,4 +1,4 @@
-//! Live TLS evidence (CASA 4.1.1 / 4.1.2): drives Overlook's real connection code against
+//! Live TLS evidence (CASA 4.1.1 / 4.1.2): drives Aturmail's real connection code against
 //! badssl.com's deliberately broken servers and reports what the client negotiates with
 //! howsmyssl.com. Needs the network, so it is ignored by default:
 //!

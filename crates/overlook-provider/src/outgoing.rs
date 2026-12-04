@@ -87,7 +87,7 @@ fn build_message(
         .from(mailbox(&Address::named(&account.display_name, sender))?)
         .subject(draft.subject.clone())
         .message_id(Some(rfc_id.to_owned()))
-        .user_agent("Overlook".to_owned());
+        .user_agent("Aturmail".to_owned());
     if draft.request_read_receipt {
         // RFC 8098 §2.1: emit Disposition-Notification-To with the sending account's
         // address only when the user explicitly opted in on this message.
@@ -293,7 +293,7 @@ mod tests {
         assert!(build_raw(&account, &draft, None, "<synthetic@example.com>").is_ok());
         draft.attachments.push(attach("holiday.jpg", b"\x7fELF\x02\x01"));
         let error = build_raw(&account, &draft, None, "<synthetic@example.com>").unwrap_err();
-        assert!(error.starts_with("holiday.jpg: Overlook doesn’t send programs"), "{error}");
+        assert!(error.starts_with("holiday.jpg: Aturmail doesn’t send programs"), "{error}");
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -443,10 +443,10 @@ mod tests {
             read_receipt: None,
         };
         source.in_reply_to = Some("<root@northstar.example>".into());
-        let raw = String::from_utf8(build_raw(&account, &draft, Some(&source), "<d1@overlook.lastrefuge.ai>").unwrap()).unwrap();
+        let raw = String::from_utf8(build_raw(&account, &draft, Some(&source), "<d1@aturmail.diatur.com>").unwrap()).unwrap();
         assert!(raw.contains("From: \"Jason Alexander\" <jason@example.com>"), "{raw}");
         assert!(raw.contains("To: \"Maya Chen\" <maya@northstar.example>"));
-        assert!(raw.contains("Message-ID: <d1@overlook.lastrefuge.ai>"));
+        assert!(raw.contains("Message-ID: <d1@aturmail.diatur.com>"));
         assert!(raw.contains("In-Reply-To: <abc@northstar.example>"));
         assert!(raw.contains("References: <root@northstar.example> <abc@northstar.example>"));
         assert!(raw.contains("Subject: Re: Launch =?utf-8?b?"), "{raw}");

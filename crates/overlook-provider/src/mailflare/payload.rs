@@ -1,5 +1,5 @@
 //! JSON payloads for `POST /send` and `POST|PATCH /drafts`, taken from the RFC 822 bytes
-//! Overlook builds for every provider, so formatting, signatures and quotes match.
+//! Aturmail builds for every provider, so formatting, signatures and quotes match.
 //!
 //! Mailflare takes fields rather than MIME: recipients as header strings, a text and an HTML
 //! body, and attachments as base64. Cloudflare picks the outgoing `Message-ID`.
@@ -63,7 +63,7 @@ pub fn header_list(list: &[Address]) -> String {
 
 impl OutgoingPayload {
     pub fn from_raw(raw: &[u8]) -> Result<Self, ProviderError> {
-        let parsed = mail_parser::MessageParser::default().parse(raw).ok_or_else(|| ProviderError::Rejected("Overlook couldn't read the message it built".into()))?;
+        let parsed = mail_parser::MessageParser::default().parse(raw).ok_or_else(|| ProviderError::Rejected("Aturmail couldn't read the message it built".into()))?;
         let text = parsed.text_bodies().find_map(|p| match &p.body {
             PartType::Text(t) => Some(t.to_string()),
             _ => None,

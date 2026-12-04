@@ -221,7 +221,7 @@ impl MailWindow {
             .border_1()
             .border_color(p.divider)
             .child(div().text_size(crate::ui::ui_px(13.)).font_weight(FontWeight::SEMIBOLD).child("Another contacts server"))
-            .child(div().text_size(crate::ui::ui_px(12.)).text_color(p.muted).whitespace_normal().child("Overlook finds the address books at this address and keeps them in step both ways. Requests go only to this server, over a verified connection."))
+            .child(div().text_size(crate::ui::ui_px(12.)).text_color(p.muted).whitespace_normal().child("Aturmail finds the address books at this address and keeps them in step both ways. Requests go only to this server, over a verified connection."))
             .child(label("Server address"))
             .child(Input::new(&form.server).aria_label("Contacts server address").disabled(busy))
             .child(label("User name"))

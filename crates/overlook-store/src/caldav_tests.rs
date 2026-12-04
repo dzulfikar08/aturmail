@@ -281,7 +281,7 @@ fn read_only_caldav_cannot_enqueue_edit_delete_or_rsvp() {
 fn export_caldav_native_fixture() {
     let dir =
         std::env::var("OVERLOOK_CALDAV_FIXTURE_DIR").expect("set the isolated fixture directory");
-    assert!(dir.starts_with("/tmp/overlook-caldav-native-"));
+    assert!(dir.starts_with("/tmp/aturmail-caldav-native-"));
     let dir = std::path::Path::new(&dir);
     assert!(!dir.exists(), "never overwrite an existing profile");
     std::fs::create_dir(dir).unwrap();
@@ -328,7 +328,7 @@ fn export_caldav_native_fixture() {
     e.summary = "Demo · Ridge planning".into();
     e.end = at + 3_600_000;
     e.description = Some("Synthetic calendar fixture for native verification. No real Fastmail account or password is connected.".into());
-    e.location = Some("Overlook studio".into());
+    e.location = Some("Aturmail studio".into());
     if std::env::var_os("OVERLOOK_CALDAV_WRITE_FIXTURE").is_some() {
         e.recurring_event_id = None;
         e.original_start = None;
@@ -366,7 +366,7 @@ fn export_caldav_native_fixture() {
         let token = store
             .claim_caldav_change(&store.caldav_changes(&c.account_id).unwrap()[0])
             .unwrap();
-        store.mark_caldav_change(&token,CalDavChangeState::Conflict,Some(CalDavRemote{etag:"\"remote-two\"".into(),icalendar:s.calendars[0].resources[0].icalendar.replace("Overlook studio","Provider · Mountain cabin")}),"Demo conflict: the location changed at the provider while your title was edited offline.".into()).unwrap();
+        store.mark_caldav_change(&token,CalDavChangeState::Conflict,Some(CalDavRemote{etag:"\"remote-two\"".into(),icalendar:s.calendars[0].resources[0].icalendar.replace("Aturmail studio","Provider · Mountain cabin")}),"Demo conflict: the location changed at the provider while your title was edited offline.".into()).unwrap();
     }
     store.set_setting("active_account", &account.id).unwrap();
     store.set_setting("last_module", &"calendar").unwrap();

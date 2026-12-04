@@ -35,15 +35,15 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           mkdir -p /tmp/release dist
           VERSION="${TAG#v}"
-          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -D /tmp/release -p SHA256SUMS -p "overlook-$VERSION-1-x86_64.pkg.tar.zst"
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -D /tmp/release -p SHA256SUMS -p "aturmail-$VERSION-1-x86_64.pkg.tar.zst"
           (cd /tmp/release && sha256sum -c SHA256SUMS --ignore-missing)
-          pacman -U --noconfirm "/tmp/release/overlook-$VERSION-1-x86_64.pkg.tar.zst"
+          pacman -U --noconfirm "/tmp/release/aturmail-$VERSION-1-x86_64.pkg.tar.zst"
           pacman -S --noconfirm --needed gnome-keyring poppler xdg-desktop-portal-gtk
       - name: Native package inventory
         run: |
           {
-            echo "# Overlook $TAG runtime closure on Arch Linux, $(date -u +%Y-%m-%dT%H:%MZ)"
-            for p in $(pactree -lu overlook) gnome-keyring poppler xdg-desktop-portal-gtk; do pacman -Q "$p"; done | sort -u
+            echo "# Aturmail $TAG runtime closure on Arch Linux, $(date -u +%Y-%m-%dT%H:%MZ)"
+            for p in $(pactree -lu aturmail) gnome-keyring poppler xdg-desktop-portal-gtk; do pacman -Q "$p"; done | sort -u
           } > dist/native-packages.txt
           pacman -Q > dist/container-packages.txt
           cat dist/native-packages.txt

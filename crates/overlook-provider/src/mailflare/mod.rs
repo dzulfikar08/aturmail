@@ -1,8 +1,8 @@
 //! A self-hosted Mailflare server (Cloudflare Worker mail) through its REST API.
 //!
 //! - `api`: the authenticated blocking client, server feature checks, error mapping.
-//! - `mapping`: message rows and folders to Overlook's messages and labels.
-//! - `payload`: send and draft payloads taken from Overlook's RFC 822 bytes.
+//! - `mapping`: message rows and folders to Aturmail's messages and labels.
+//! - `payload`: send and draft payloads taken from Aturmail's RFC 822 bytes.
 //! - `provider`: the `MailProvider` implementation for one mailbox.
 //! - `realtime`: live updates from the realtime WebSocket.
 

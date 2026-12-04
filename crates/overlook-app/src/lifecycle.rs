@@ -1,4 +1,4 @@
-//! Overlook's life apart from its windows (issue #15).
+//! Aturmail's life apart from its windows (issue #15).
 //!
 //! The app quits only when asked (`QuitMode::Explicit`); this module decides when. Closing the
 //! last window quits, unless "Keep running when the window is closed" is on: then GPUI switches
@@ -6,7 +6,7 @@
 //! draws nothing, but sync, IDLE, reminders, new-mail notifications and update checks carry
 //! on. A later launch, or a click on one of its
 //! notifications, switches back to the launch's desktop and opens the window again. Quit (Ctrl+Q,
-//! the command palette, `overlook --quit`) ends the process.
+//! the command palette, `aturmail --quit`) ends the process.
 //!
 //! Every request from a later launch arrives here too (`serve_launches`), so one is served even
 //! while the window is hidden, or when only a composer window is open. So do the tray icon's,
@@ -118,7 +118,7 @@ pub fn start(store: Arc<Store>, sample: SampleProvider, hidden: bool, cx: &mut A
         crate::browser_engine::set_prewarm(false);
         tracing::info!("starting in the background");
     }
-    open_main(hidden, cx).expect("failed to open the Overlook window");
+    open_main(hidden, cx).expect("failed to open the Aturmail window");
     if !hidden {
         cx.activate(true);
     }
@@ -264,7 +264,7 @@ pub(crate) fn show_settings(page: crate::ui::SettingsPage, cx: &mut App) {
     }
 }
 
-/// Brings Overlook forward on the launch's desktop: the main window, opened again if it was
+/// Brings Aturmail forward on the launch's desktop: the main window, opened again if it was
 /// hidden or closed.
 pub fn show(env: LaunchEnv, cx: &mut App) {
     show_window(WindowTarget::Main, env, cx);
@@ -294,7 +294,7 @@ fn show_window(target: WindowTarget, env: LaunchEnv, cx: &mut App) {
     }
     if !l.hidden {
         if let Err(error) = present(target, cx) {
-            tracing::warn!(%error, "could not open the Overlook window");
+            tracing::warn!(%error, "could not open the Aturmail window");
         }
         return;
     }
@@ -331,7 +331,7 @@ fn show_window(target: WindowTarget, env: LaunchEnv, cx: &mut App) {
             });
             cx.global_mut::<Lifecycle>().switching = false;
             if let Err(error) = opened {
-                tracing::warn!(%error, "could not show the Overlook window");
+                tracing::warn!(%error, "could not show the Aturmail window");
                 go_hidden(cx);
             } else {
                 serve_window_requests(cx);
@@ -407,7 +407,7 @@ fn start_reminder_sync_owner(cx: &mut App) -> anyhow::Result<()> {
 }
 
 /// Quit: each open composer saves its draft as closing its window would, and one that can't
-/// close yet (an attachment still loading, a save that failed) keeps Overlook open.
+/// close yet (an attachment still loading, a save that failed) keeps Aturmail open.
 pub fn quit(cx: &mut App) {
     let editors = cx.try_global::<Lifecycle>().map(|l| l.editors.clone()).unwrap_or_default();
     for (window, editor) in editors {
@@ -511,7 +511,7 @@ fn serve_in_main(request: Request, cx: &mut App) {
     let _ = window.update(cx, |_, window, cx| view.update(cx, |this, cx| this.serve_launch(request, window, cx)));
 }
 
-/// A package upgrade can replace Overlook on disk while it keeps running for days. Hidden, it
+/// A package upgrade can replace Aturmail on disk while it keeps running for days. Hidden, it
 /// restarts into the new version at once; with a window, the update banner offers the restart.
 fn watch_for_upgrades(cx: &mut App) {
     cx.spawn(async move |cx| loop {
@@ -524,7 +524,7 @@ fn watch_for_upgrades(cx: &mut App) {
         cx.update(|cx| {
             let l = cx.global_mut::<Lifecycle>();
             if l.hidden && !l.switching {
-                tracing::info!("Overlook {version} was installed; restarting into it");
+                tracing::info!("Aturmail {version} was installed; restarting into it");
                 crate::updater::restart_in_background();
             }
             l.replaced_noticed = true;
@@ -624,7 +624,7 @@ fn notify_reminders(due: &[Reminder]) {
             .map_or_else(|| schedule.clone(), |location| format!("{schedule}\n{location}"));
         (event.display_title(), body)
     } else {
-        (format!("{} calendar reminders", due.len()), "Open Calendar reminders in Overlook to review them.".into())
+        (format!("{} calendar reminders", due.len()), "Open Calendar reminders in Aturmail to review them.".into())
     };
     crate::notify::desktop(crate::notify::Level::Reminder, headline, body);
 }

@@ -1,6 +1,6 @@
 //! User preferences. One `Prefs` per profile plus `AccountPrefs` per account, persisted as
 //! JSON in the settings table. Every field here drives real behaviour; defaults follow
-//! Outlook's conventions where Overlook has an equivalent.
+//! Outlook's conventions where Aturmail has an equivalent.
 
 use serde::{Deserialize, Serialize};
 
@@ -254,11 +254,11 @@ pub struct Prefs {
     pub time_zone: Option<crate::tz::ZoneDefinition>,
     pub week_starts_monday: bool,
     pub new_mail_notifications: NewMailNotifications,
-    /// On Omarchy, also show Overlook's messages (sent, errors, warnings) as desktop notifications.
+    /// On Omarchy, also show Aturmail's messages (sent, errors, warnings) as desktop notifications.
     pub omarchy_notifications: bool,
     pub event_reminders: bool,
     pub sync_interval_secs: u32,
-    /// Closing the last window leaves Overlook running without one, so sync, reminders and
+    /// Closing the last window leaves Aturmail running without one, so sync, reminders and
     /// notifications carry on; Quit ends it.
     pub keep_running: bool,
     // Mail

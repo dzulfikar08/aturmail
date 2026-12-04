@@ -1,6 +1,6 @@
 //! "Back up mail": a copy of the profile that opens on a clean data directory. For POP3
 //! accounts the profile is the only copy of their mail, so this is the user's safety net
-//! until a restore UI exists (restore: stop Overlook, replace the data directory).
+//! until a restore UI exists (restore: stop Aturmail, replace the data directory).
 
 use overlook_store::Store;
 use std::path::Path;

@@ -129,7 +129,7 @@ impl Auth {
 
     pub(super) fn challenge(&self, reason: &Denial) -> String {
         let mut challenge = match self {
-            Self::Loopback(_) => "Bearer realm=\"Overlook MCP\"".to_owned(),
+            Self::Loopback(_) => "Bearer realm=\"Aturmail MCP\"".to_owned(),
             Self::OAuth(oauth) => {
                 let scopes = if *reason == Denial::WriteScope {
                     format!("{ACCESS_SCOPE} {WRITE_SCOPE}")

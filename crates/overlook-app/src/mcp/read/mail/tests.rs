@@ -92,7 +92,7 @@ fn fixture_has_stable_small_bytes_and_preserves_mail_state() {
         std::path::Path::new("/irrelevant"),
     )
     .unwrap();
-    assert!(content.starts_with(b"Overlook sample mailbox attachment."));
+    assert!(content.starts_with(b"Aturmail sample mailbox attachment."));
 }
 
 #[test]

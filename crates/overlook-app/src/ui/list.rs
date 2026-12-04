@@ -17,7 +17,7 @@ use overlook_core::*;
 use overlook_store::{ListFilter, LocalChange, MailboxView};
 
 /// Explains IMAP folders that hold folders but no mail (`\Noselect`).
-pub(super) const FOLDER_ONLY_HELP_URL: &str = "https://github.com/last-refuge/overlook/blob/main/docs/folder-only-mailboxes.md";
+pub(super) const FOLDER_ONLY_HELP_URL: &str = "https://github.com/dzulfikar08/aturmail/blob/main/docs/folder-only-mailboxes.md";
 
 /// Wraps every row the list draws. The list lays each item out as a root with a definite
 /// width and a height that fits its content, and a root that does not ask for the width is

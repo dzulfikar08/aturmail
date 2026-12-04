@@ -1,6 +1,6 @@
 # Folder-only mailboxes
 
-Some folders in an IMAP account can hold other folders but not mail. Overlook shows them
+Some folders in an IMAP account can hold other folders but not mail. Aturmail shows them
 in the sidebar with a folder icon and dimmed text. Clicking one opens or closes the
 folders inside it; nothing can be filed in it.
 
@@ -20,7 +20,7 @@ common situations:
 - **The top of a shared or public namespace.** `Shared Folders`, `Public Folders` and
   `Other Users` are places to browse, not places to store mail.
 - **Gmail's `[Gmail]` folder.** It only groups `All Mail`, `Sent Mail`, `Spam` and the other
-  system folders. Overlook hides it because everything inside it is shown elsewhere.
+  system folders. Aturmail hides it because everything inside it is shown elsewhere.
 
 ## What you can do with one
 

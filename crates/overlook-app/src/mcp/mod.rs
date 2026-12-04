@@ -43,7 +43,7 @@ pub(crate) fn take_changes() -> BTreeMap<(AccountId, WriteDomain), bool> {
     std::mem::take(&mut *CHANGES.lock().unwrap())
 }
 
-const HELP: &str = r#"Usage: overlook mcp <command>
+const HELP: &str = r#"Usage: aturmail mcp <command>
 
   headless                             run a foreground owner for the desktop profile
   sample [--offline]                   run a foreground owner with two fictional accounts
@@ -58,11 +58,11 @@ const HELP: &str = r#"Usage: overlook mcp <command>
   OVERLOOK_DATA_DIR    selects the profile. Sample mode requires a separate directory.
   OVERLOOK_MCP_TOKEN   credential supplied by the MCP client to the serve command.
 
-Stop the headless owner with overlook --quit, SIGINT, or SIGTERM.
+Stop the headless owner with aturmail --quit, SIGINT, or SIGTERM.
 A foreground desktop launch waits for the headless owner to finish and takes ownership.
 
 Use sample or sample-secondary for the fictional accounts. For eligible IMAP and POP3
-accounts, use imap:<address> or pop3:<address> as stored by Overlook."#;
+accounts, use imap:<address> or pop3:<address> as stored by Aturmail."#;
 
 pub fn start_desktop(profile: &Path, store: Arc<Store>, sample: SampleProvider) {
     match service::start(profile, store, sample) {
@@ -121,7 +121,7 @@ pub fn run(args: &[String]) -> Result<()> {
             let (client, _, _) = client_flags(flags, false)?;
             service::revoke(&data_dir(), &client)
         }
-        _ => bail!("invalid command or arguments. Run overlook mcp --help."),
+        _ => bail!("invalid command or arguments. Run aturmail mcp --help."),
     }
 }
 
@@ -149,11 +149,11 @@ fn client_flags(
                     "calendar" => WritePermission::Calendar,
                     "invite" => WritePermission::Invite,
                     "contacts" => WritePermission::Contacts,
-                    _ => bail!("Unknown write scope. Run overlook mcp --help."),
+                    _ => bail!("Unknown write scope. Run aturmail mcp --help."),
                 };
                 permissions.insert(permission);
             }
-            _ => bail!("invalid or repeated option. Run overlook mcp --help."),
+            _ => bail!("invalid or repeated option. Run aturmail mcp --help."),
         }
     }
     Ok((
@@ -167,10 +167,10 @@ fn run_sample(online: bool) -> Result<()> {
     let profile = sample_profile()?;
     let _owner = single_instance::listen(&profile, single_instance::Role::Sample)
         .context("could not claim the sample profile")?
-        .context("Overlook is already running for this profile")?;
+        .context("Aturmail is already running for this profile")?;
     ensure!(
         !entry_exists(&profile.join("overlook.sqlite"))?,
-        "sample mode requires a separate directory without an Overlook database"
+        "sample mode requires a separate directory without an Aturmail database"
     );
     serve_sample(&profile, online)
 }
@@ -211,10 +211,10 @@ pub(crate) fn check_real_profile(profile: &Path) -> Result<()> {
     match fs::symlink_metadata(profile.join("overlook.sqlite")) {
         Ok(meta) => ensure!(
             meta.is_file() && meta.nlink() == 1,
-            "the Overlook database must be a regular file within the profile"
+            "the Aturmail database must be a regular file within the profile"
         ),
         Err(error) if error.kind() == io::ErrorKind::NotFound => {}
-        Err(error) => return Err(error).context("could not inspect the Overlook database"),
+        Err(error) => return Err(error).context("could not inspect the Aturmail database"),
     }
     Ok(())
 }
@@ -285,7 +285,7 @@ fn sample_loop(
     if online && initialized {
         replay_sample(store, sample)?;
     }
-    eprintln!("Overlook MCP sample profile is ready.");
+    eprintln!("Aturmail MCP sample profile is ready.");
     let mut wakeups = single_instance::wakeups();
     loop {
         if single_instance::take().iter().any(|line| {

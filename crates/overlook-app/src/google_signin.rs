@@ -20,21 +20,21 @@ pub fn client_config_path() -> PathBuf {
     if let Ok(dir) = std::env::var("OVERLOOK_CONFIG_DIR") {
         return PathBuf::from(dir).join(CONFIG_FILE);
     }
-    // directories maps ("ai", "Last Refuge", "Overlook") to ~/.config/overlook on Linux.
-    directories::ProjectDirs::from("ai", "Last Refuge", "Overlook")
+    // directories maps ("com", "Atur", "Aturmail") to ~/.config/aturmail on Linux.
+    directories::ProjectDirs::from("com", "Atur", "Aturmail")
         .map(|d| d.config_dir().to_path_buf())
-        .unwrap_or_else(|| PathBuf::from(".config/overlook"))
+        .unwrap_or_else(|| PathBuf::from(".config/aturmail"))
         .join(CONFIG_FILE)
 }
 
 /// The client to sign in with: the user's own when they saved one, else the one built into
-/// Overlook. Tokens refresh with the client that issued them, so someone who removes their
+/// Aturmail. Tokens refresh with the client that issued them, so someone who removes their
 /// file signs in again.
 pub fn load_client_config() -> Result<ClientConfig, String> {
     load_client_config_from(&client_config_path())
 }
 
-/// Whether sign-in uses the client compiled into Overlook rather than a file.
+/// Whether sign-in uses the client compiled into Aturmail rather than a file.
 pub fn uses_built_in_client() -> bool {
     ClientConfig::built_in().is_some() && !client_config_path().exists()
 }
@@ -44,7 +44,7 @@ fn load_client_config_from(path: &std::path::Path) -> Result<ClientConfig, Strin
         Ok(text) => ClientConfig::from_google_json(&text).map_err(|e| format!("{} could not be read: {e}", path.display())),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => ClientConfig::built_in().ok_or_else(|| {
             format!(
-                "This build of Overlook has no Google sign-in built in. Save the OAuth client JSON from your own Google Cloud project as {} (see “Connect Gmail” in the README).",
+                "This build of Aturmail has no Google sign-in built in. Save the OAuth client JSON from your own Google Cloud project as {} (see “Connect Gmail” in the README).",
                 path.display()
             )
         }),
@@ -96,7 +96,7 @@ impl PendingSignIn {
         let code = self.request.parse_callback(&query).map_err(|e| e.to_string())?;
         let tokens = exchange_code(&self.config, &code, &self.request.redirect_uri, &self.request.pkce.verifier).map_err(|e| e.to_string())?;
         if tokens.refresh_token.is_none() {
-            return Err("Google did not return a refresh token. Remove Overlook from your Google account's third-party access and sign in again.".into());
+            return Err("Google did not return a refresh token. Remove Aturmail from your Google account's third-party access and sign in again.".into());
         }
         let user = fetch_userinfo(&tokens.access_token).map_err(|e| e.to_string())?;
         tracing::info!(target: "overlook::signin", "Google account identified; credentials go to the system keyring next");
@@ -115,9 +115,9 @@ mod tests {
             assert_eq!(path, PathBuf::from(dir).join("google-oauth-client.json"));
         } else {
             let expected = if cfg!(target_os = "macos") {
-                "Library/Application Support/ai.Last-Refuge.Overlook/google-oauth-client.json"
+                "Library/Application Support/com.Atur.Aturmail/google-oauth-client.json"
             } else {
-                "overlook/google-oauth-client.json"
+                "aturmail/google-oauth-client.json"
             };
             assert!(path.ends_with(expected), "{}", path.display());
         }

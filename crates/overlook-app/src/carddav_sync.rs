@@ -5,7 +5,7 @@
 //! Each sync sends the edits queued here first, then downloads what changed. An edit is the
 //! difference between the card as it was read and the contact as edited, applied to the
 //! server's current copy: fields the edit didn't touch keep the server's values, and the
-//! fields Overlook doesn't show (more phones and addresses, birthdays, photos) are never
+//! fields Aturmail doesn't show (more phones and addresses, birthdays, photos) are never
 //! rewritten. A failed or partial download keeps the contacts already saved.
 
 use crate::credentials;
@@ -62,7 +62,7 @@ pub fn connect(store: &Store, account: &Account, servers: &MailServers) -> Resul
     if !matches!(account.provider, ProviderKind::Imap | ProviderKind::Pop3) {
         return Err("Contacts can be connected for IMAP and POP3 accounts.".into());
     }
-    let service = contacts_service(servers).ok_or("This account’s mail service has no contacts server Overlook knows. Enter one in Settings → Accounts → Contacts.")?;
+    let service = contacts_service(servers).ok_or("This account’s mail service has no contacts server Aturmail knows. Enter one in Settings → Accounts → Contacts.")?;
     let connection = ContactsConnection { account_id: account.id.clone(), server_url: service.server_url.into(), username: user_name(service, servers), default_book: None, credential: ContactsCredential::IncomingMail, connected_at: 0 };
     save(store, account, connection, None)
 }
@@ -301,7 +301,7 @@ pub(crate) fn refusal(store: &Store, account: &AccountId, kind: &OperationKind, 
 }
 
 /// Reads a card from the server into the contact it shows, or `None` for a group or a
-/// card Overlook can't read.
+/// card Aturmail can't read.
 fn read_card(account: &AccountId, address_book: &str, url: &str, etag: String, text: &str) -> Option<ContactCard> {
     let card = match vcard::Card::parse(text) {
         Ok(card) => card,
@@ -328,7 +328,7 @@ fn save_from_server(store: &Store, account: &Account, connection: &ContactsConne
         Err(error) => return error.into(),
     };
     let Some(card) = read_card(&account.id, address_book, url, remote.etag, &remote.card) else {
-        return Sent::Failed("The server changed the contact into something Overlook can’t read.".into());
+        return Sent::Failed("The server changed the contact into something Aturmail can’t read.".into());
     };
     match store.save_synced_contact(connection, local_id, sent, &card) {
         Ok(()) => Sent::Done,

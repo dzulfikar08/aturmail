@@ -1,12 +1,12 @@
-//! "Start Overlook when you log in": an XDG autostart entry in `~/.config/autostart`, which
+//! "Start Aturmail when you log in": an XDG autostart entry in `~/.config/autostart`, which
 //! Omarchy (through uwsm and systemd's autostart generator) and other desktops start at
 //! login. The entry itself is the setting: there is no preference to fall out of step with it.
-//! It runs `overlook --background`, which starts without a window when "Keep running when
+//! It runs `aturmail --background`, which starts without a window when "Keep running when
 //! the window is closed" is on and opens the window otherwise.
 
 use std::path::{Path, PathBuf};
 
-const FILE_NAME: &str = "ai.lastrefuge.Overlook.desktop";
+const FILE_NAME: &str = "com.atur.aturmail.desktop";
 
 fn config_home() -> Option<PathBuf> {
     std::env::var_os("XDG_CONFIG_HOME")
@@ -19,7 +19,7 @@ fn entry_path() -> Option<PathBuf> {
     Some(config_home()?.join("autostart").join(FILE_NAME))
 }
 
-/// Whether Overlook starts at login.
+/// Whether Aturmail starts at login.
 pub fn enabled() -> bool {
     entry_path().is_some_and(|p| is_enabled_entry(&p))
 }
@@ -53,10 +53,10 @@ fn entry(exe: &Path) -> String {
     format!(
         "[Desktop Entry]\n\
          Type=Application\n\
-         Name=Overlook\n\
-         Comment=Start Overlook at login\n\
+         Name=Aturmail\n\
+         Comment=Start Aturmail at login\n\
          Exec={} --background\n\
-         Icon=ai.lastrefuge.Overlook\n\
+         Icon=com.atur.aturmail\n\
          Terminal=false\n\
          NoDisplay=true\n\
          X-GNOME-Autostart-enabled=true\n",
@@ -87,14 +87,14 @@ mod tests {
 
     #[test]
     fn the_entry_starts_overlook_in_the_background() {
-        let text = entry(Path::new("/usr/bin/overlook"));
-        assert!(text.contains("\nExec=/usr/bin/overlook --background\n"), "{text}");
+        let text = entry(Path::new("/usr/bin/aturmail"));
+        assert!(text.contains("\nExec=/usr/bin/aturmail --background\n"), "{text}");
         assert!(text.starts_with("[Desktop Entry]\n"));
     }
 
     #[test]
     fn unusual_paths_are_quoted_for_exec() {
-        assert_eq!(exec_quote("/home/a/.local/bin/overlook"), "/home/a/.local/bin/overlook");
+        assert_eq!(exec_quote("/home/a/.local/bin/aturmail"), "/home/a/.local/bin/aturmail");
         assert_eq!(exec_quote("/home/a b/overlook"), "\"/home/a b/overlook\"");
         assert_eq!(exec_quote("/x/$y"), "\"/x/\\\\$y\"");
     }
@@ -104,10 +104,10 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("overlook-autostart-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let on = dir.join("on.desktop");
-        std::fs::write(&on, entry(Path::new("/usr/bin/overlook"))).unwrap();
+        std::fs::write(&on, entry(Path::new("/usr/bin/aturmail"))).unwrap();
         assert!(is_enabled_entry(&on));
         let off = dir.join("off.desktop");
-        std::fs::write(&off, entry(Path::new("/usr/bin/overlook")).replace("enabled=true", "enabled=false")).unwrap();
+        std::fs::write(&off, entry(Path::new("/usr/bin/aturmail")).replace("enabled=true", "enabled=false")).unwrap();
         assert!(!is_enabled_entry(&off));
         assert!(!is_enabled_entry(&dir.join("missing.desktop")));
         let _ = std::fs::remove_dir_all(dir);

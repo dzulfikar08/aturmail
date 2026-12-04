@@ -1,4 +1,4 @@
-//! Account-scoped reads of the contacts already available to Overlook.
+//! Account-scoped reads of the contacts already available to Aturmail.
 
 use super::{parse, storage, Failure, ReadContext, ReadTool};
 use crate::mcp::contract::ErrorCode;
