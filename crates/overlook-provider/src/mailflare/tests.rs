@@ -1,6 +1,6 @@
 //! The Mailflare provider end to end against the in-process fake server.
 
-use super::fake::{FakeMailflare, ADDRESS, API_KEY, MAILBOX};
+use super::fake::{FakeMailflare, ADDRESS, ALIAS, API_KEY, MAILBOX};
 use super::mapping::{local_label_id, local_message_id, Checkpoint};
 use super::*;
 use crate::{MailProvider, ProviderError, SendContext, SendOutcome};
@@ -207,6 +207,33 @@ fn sending_and_reconciling() {
     let mut crowded = draft.clone();
     crowded.cc = (0..60).map(|i| Address::new(None, format!("p{i}@corp.io"))).collect();
     assert!(matches!(block_on(p.send(&account, &crowded, SendContext::default())), Err(ProviderError::Rejected(m)) if m.contains("50")));
+}
+
+#[test]
+fn messages_go_out_from_the_chosen_send_as_address() {
+    let server = seeded();
+    let client = Arc::new(MailflareClient::new(&server.base_url(), API_KEY).unwrap());
+    let p = MailflareProvider::new(client, MailflareSettings { send_as: vec![ADDRESS.into(), ALIAS.into()], ..settings(&server) });
+    let account = account();
+    let mut draft = Draft::new(account.id.clone(), DraftKind::New, overlook_core::time::now());
+    draft.to = vec![Address::named("Ada", "ada@corp.io")];
+    draft.subject = "From the other domain".into();
+    draft.body_text = "Hello".into();
+    draft.from_address = Some(ALIAS.to_uppercase());
+
+    let raw = crate::outgoing::build_draft_raw(&account, &draft, None, "<a1@drafts>").unwrap();
+    assert!(String::from_utf8_lossy(&raw).contains(&format!("From: \"Me Myself\" <{}>", ALIAS.to_uppercase())));
+    block_on(p.put_draft(&account, None, &raw, "<a1@drafts>", None)).unwrap().unwrap();
+    let saved = server.with(|s| s.rows.values().find(|r| r["subject"] == "From the other domain").cloned().unwrap());
+    assert_eq!(saved["fromAddr"], ALIAS);
+
+    block_on(p.send(&account, &draft, SendContext::default())).unwrap();
+    assert_eq!(server.with(|s| s.sent[0]["from"].clone()), ALIAS);
+
+    // An address the mailbox can no longer send as is refused before anything is sent.
+    draft.from_address = Some("me@gone.example".into());
+    assert!(matches!(block_on(p.send(&account, &draft, SendContext::default())), Err(ProviderError::Rejected(m)) if m.contains("me@gone.example")));
+    assert_eq!(server.with(|s| s.sent.len()), 1);
 }
 
 #[test]

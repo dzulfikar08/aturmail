@@ -28,6 +28,8 @@ pub struct OutgoingAttachment {
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct OutgoingPayload {
+    /// The address in the From header, which the sender chose among the mailbox's.
+    pub from: Option<String>,
     pub to: Vec<Address>,
     pub cc: Vec<Address>,
     pub bcc: Vec<Address>,
@@ -86,6 +88,7 @@ impl OutgoingPayload {
             })
             .collect();
         Ok(Self {
+            from: addresses(parsed.from()).into_iter().next().map(|a| a.email),
             to: addresses(parsed.to()),
             cc: addresses(parsed.cc()),
             bcc: addresses(parsed.bcc()),

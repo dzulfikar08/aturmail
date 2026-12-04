@@ -46,6 +46,20 @@ impl MailflareProvider {
         Self { client, settings, initial_bodies: INITIAL_BODIES }
     }
 
+    /// The address a message goes out from: the one it was written from when this mailbox
+    /// may send as it, otherwise the account's. With no send-as list (accounts added before
+    /// it was kept) the server decides. `Err` names an address the server no longer offers.
+    fn sender(&self, account_email: &str, written_from: Option<&str>) -> Result<String, String> {
+        let Some(from) = written_from.map(str::trim).filter(|f| !f.is_empty() && !f.eq_ignore_ascii_case(account_email)) else {
+            return Ok(account_email.to_owned());
+        };
+        if self.settings.send_as.is_empty() || self.settings.send_as.iter().any(|a| a.eq_ignore_ascii_case(from)) {
+            Ok(from.to_ascii_lowercase())
+        } else {
+            Err(format!("This Mailflare mailbox can no longer send as {from}. Choose another address in From."))
+        }
+    }
+
     pub fn client(&self) -> &Arc<MailflareClient> {
         &self.client
     }
@@ -287,9 +301,11 @@ impl MailProvider for MailflareProvider {
     fn put_draft(&self, account: &Account, remote: Option<&RemoteDraft>, raw: &[u8], _message_id: &str, _thread_id: Option<&str>) -> BoxFuture<'_, Result<Option<RemoteDraft>, ProviderError>> {
         let remote = remote.cloned();
         let raw = raw.to_vec();
-        let from = account.email.clone();
+        let account_email = account.email.clone();
         Box::pin(async move {
             let payload = OutgoingPayload::from_raw(&raw)?;
+            // A draft keeps an address the mailbox no longer offers; sending it says so.
+            let from = self.sender(&account_email, payload.from.as_deref()).unwrap_or(account_email);
             let body = payload.draft_json(&self.settings.mailbox_id, &from);
             let id = match &remote {
                 Some(remote) => {
@@ -596,7 +612,8 @@ impl MailProvider for MailflareProvider {
             if let Some(problem) = payload.send_problem() {
                 return Err(ProviderError::Rejected(problem));
             }
-            let response = match self.client.post("send", &payload.send_json(&self.settings.mailbox_id, &account.email)) {
+            let from = self.sender(&account.email, payload.from.as_deref()).map_err(ProviderError::Rejected)?;
+            let response = match self.client.post("send", &payload.send_json(&self.settings.mailbox_id, &from)) {
                 Ok(v) => v,
                 // The request may have reached the server before the connection dropped.
                 Err(ApiError::Transport(_)) => return Err(ProviderError::Uncertain),

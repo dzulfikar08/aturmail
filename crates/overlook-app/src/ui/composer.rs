@@ -365,7 +365,8 @@ impl MailWindow {
             self.sync_composer_fields(cx);
             let reply_acct = self.reply_account_for(source);
             let reply_owner = Address::named(&reply_acct.display_name, &reply_acct.email);
-            let targets = Draft::in_response_to_with(reply_acct.id, kind, source, &reply_owner, now(), self.prefs.quote_on_reply);
+            let mut targets = Draft::in_response_to_with(reply_acct.id.clone(), kind, source, &reply_owner, now(), self.prefs.quote_on_reply);
+            targets.answer_from_alias(source, &reply_acct.email, &self.sender_addresses(&reply_acct.id));
             let join = |list: &[Address]| list.iter().map(Address::to_header).collect::<Vec<_>>().join(", ");
             let c = self.composer.as_mut().expect("the existing draft is being reused");
             c.draft.kind = kind;
@@ -795,6 +796,24 @@ impl MailWindow {
 
     /// Switches the From account on a new message draft before sending, moving staged
     /// attachments and retiring any draft already saved under the previous account.
+    /// Sends the open message from `address` of `account`. Another account's address moves
+    /// a new message to that account first.
+    pub(super) fn set_composer_from(&mut self, account: AccountId, address: String, window: &mut Window, cx: &mut Context<Self>) {
+        if self.composer.as_ref().is_some_and(|c| c.draft.account_id != account) {
+            self.set_composer_account(account.clone(), window, cx);
+        }
+        if self.composer.as_ref().is_none_or(|c| c.draft.account_id != account) {
+            return;
+        }
+        let own = self.account_email(&account);
+        let from = (!address.eq_ignore_ascii_case(&own)).then_some(address);
+        let Some(c) = self.composer.as_mut() else { return };
+        if c.draft.from_address != from {
+            c.draft.from_address = from;
+            self.composer_changed(window, cx);
+        }
+    }
+
     pub(super) fn set_composer_account(&mut self, new_account: AccountId, window: &mut Window, cx: &mut Context<Self>) {
         let Some(target) = self.accounts.iter().find(|a| a.id == new_account).cloned() else { return };
         if self.composer.as_ref().is_none_or(|c| c.draft.kind != DraftKind::New || c.draft.account_id == target.id || c.attaching) {
@@ -833,6 +852,8 @@ impl MailWindow {
 
         draft.id = new_id.clone();
         draft.account_id = target.id.clone();
+        // Another account's send-as address is not this one's.
+        draft.from_address = None;
         draft.provider_id = None;
         draft.updated_at = now();
         let default_sig = self.default_signature_id_for(&target.id, false);
@@ -1068,17 +1089,26 @@ impl MailWindow {
             (false, None) => "Not saved yet".to_owned(),
         };
         let owner = self.owner_for(&c.draft.account_id);
-        let from_editable = c.draft.kind == DraftKind::New && self.accounts.len() > 1;
-        let from_element: AnyElement = if from_editable {
-            let current_account = c.draft.account_id.clone();
-            let from_choices: Vec<(AccountId, String)> = self
-                .sidebar_accounts()
-                .into_iter()
-                .map(|a| {
-                    let addr = Address::named(&a.display_name, &a.email);
-                    (a.id, format!("{} <{}>", addr.display_name(), addr.email))
+        let sender = c.draft.sender_email(&owner.email).to_owned();
+        let shown_from = format!("{} <{}>", owner.display_name(), sender);
+        // Every address of every account for a new message; a reply stays with its account
+        // and can only change which of its addresses it goes out from.
+        let new_message = c.draft.kind == DraftKind::New;
+        let current_account = c.draft.account_id.clone();
+        let from_choices: Vec<(AccountId, String, String)> = self
+            .sidebar_accounts()
+            .into_iter()
+            .filter(|a| new_message || a.id == current_account)
+            .flat_map(|a| {
+                let name = Address::named(&a.display_name, &a.email).display_name();
+                self.sender_addresses(&a.id).into_iter().map(move |address| {
+                    let label = format!("{name} <{address}>");
+                    (a.id.clone(), address, label)
                 })
-                .collect();
+            })
+            .collect();
+        let from_editable = from_choices.len() > 1;
+        let from_element: AnyElement = if from_editable {
             let mark = self.known_account(&current_account).map(|a| self.account_mark(&a).render(14., &p));
             let this = cx.entity().downgrade();
             Button::new("composer-from")
@@ -1086,24 +1116,24 @@ impl MailWindow {
                 .small()
                 .px(px(6.))
                 .dropdown_caret(true)
-                .tooltip("Choose which account sends this message")
+                .tooltip("Choose which address sends this message")
                 .child(
                     h_flex()
                         .items_center()
                         .gap(px(6.))
                         .children(mark)
-                        .child(div().text_size(crate::ui::ui_px(13.)).child(format!("{} <{}>", owner.display_name(), owner.email))),
+                        .child(div().text_size(crate::ui::ui_px(13.)).child(shown_from)),
                 )
                 .dropdown_menu(move |mut menu, _window, _cx| {
                     menu = menu.label("Send from");
-                    for (id, label) in &from_choices {
-                        let target = id.clone();
+                    for (id, address, label) in &from_choices {
+                        let (target, address) = (id.clone(), address.clone());
                         let t = this.clone();
                         menu = menu.item(
                             PopupMenuItem::new(label.clone())
-                                .checked(*id == current_account)
+                                .checked(*id == current_account && address.eq_ignore_ascii_case(&sender))
                                 .on_click(move |_, window, cx| {
-                                    let _ = t.update(cx, |this, cx| this.set_composer_account(target.clone(), window, cx));
+                                    let _ = t.update(cx, |this, cx| this.set_composer_from(target.clone(), address.clone(), window, cx));
                                 }),
                         );
                     }
@@ -1111,7 +1141,7 @@ impl MailWindow {
                 })
                 .into_any_element()
         } else {
-            div().text_size(crate::ui::ui_px(13.)).child(format!("{} <{}>", owner.display_name(), owner.email)).into_any_element()
+            div().text_size(crate::ui::ui_px(13.)).child(shown_from).into_any_element()
         };
 
         let field_label = |text: &'static str| {

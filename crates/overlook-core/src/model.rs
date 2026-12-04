@@ -756,9 +756,43 @@ pub struct Draft {
     pub updated_at: Timestamp,
     /// The Gmail draft id or IMAP mailbox/UIDVALIDITY/UID of its server copy.
     pub provider_id: Option<ProviderId>,
+    /// The address this message goes out from when it is not the account's own: one of the
+    /// account's send-as addresses (a Mailflare mailbox that receives on several domains).
+    /// `None` sends from the account's address.
+    #[serde(default)]
+    pub from_address: Option<String>,
 }
 
 impl Draft {
+    /// The address the message is sent from: the chosen send-as address, or the account's.
+    pub fn sender_email<'a>(&'a self, account_email: &'a str) -> &'a str {
+        self.from_address.as_deref().map(str::trim).filter(|a| !a.is_empty()).unwrap_or(account_email)
+    }
+
+    /// For a reply to `source`, sends from the send-as address the original was written to,
+    /// and leaves the account's own addresses out of the recipients, as replies already do
+    /// for the account's address. `aliases` are the account's send-as addresses; nothing
+    /// changes when the original went to the account's own address.
+    pub fn answer_from_alias(&mut self, source: &Message, account_email: &str, aliases: &[String]) {
+        let is_alias = |email: &str| aliases.iter().any(|a| a.eq_ignore_ascii_case(email.trim()));
+        let own = |email: &str| email.trim().eq_ignore_ascii_case(account_email) || is_alias(email);
+        let written_to = if source.is_outgoing {
+            Some(source.from.email.as_str()).filter(|e| is_alias(e))
+        } else {
+            source.to.iter().chain(&source.cc).map(|a| a.email.as_str()).find(|e| is_alias(e))
+        };
+        if let Some(alias) = written_to.filter(|e| !e.trim().eq_ignore_ascii_case(account_email)) {
+            self.from_address = Some(alias.trim().to_lowercase());
+        }
+        if matches!(self.kind, DraftKind::Reply | DraftKind::ReplyAll) && !source.is_outgoing {
+            self.to.retain(|a| !own(&a.email));
+            self.cc.retain(|a| !own(&a.email));
+            if self.to.is_empty() {
+                self.to = vec![source.reply_to.clone().unwrap_or_else(|| source.from.clone())];
+            }
+        }
+    }
+
     pub fn new(account_id: AccountId, kind: DraftKind, now: Timestamp) -> Self {
         Self {
             id: DraftId::generate(),
@@ -782,6 +816,7 @@ impl Draft {
             created_at: now,
             updated_at: now,
             provider_id: None,
+            from_address: None,
         }
     }
 
@@ -1033,6 +1068,42 @@ mod tests {
         json.as_object_mut().unwrap().remove("request_read_receipt");
         let legacy: Draft = serde_json::from_value(json).unwrap();
         assert!(!legacy.request_read_receipt);
+    }
+
+    #[test]
+    fn replies_go_out_from_the_send_as_address_the_original_was_written_to() {
+        let acct = AccountId::from("mailflare:me@one.example");
+        let owner = Address::named("Me", "me@one.example");
+        let aliases = vec!["me@one.example".to_owned(), "me@two.example".to_owned()];
+        let mut source = msg(Address::named("Maya", "maya@northstar.example"), 100);
+        source.to = vec![Address::new(None, "Me@Two.example")];
+        source.cc = vec![Address::named("Lee", "lee@northstar.example"), Address::new(None, "me@one.example")];
+
+        let mut reply = Draft::in_response_to(acct.clone(), DraftKind::ReplyAll, &source, &owner, 2);
+        reply.answer_from_alias(&source, &owner.email, &aliases);
+        assert_eq!(reply.from_address.as_deref(), Some("me@two.example"));
+        assert_eq!(reply.sender_email(&owner.email), "me@two.example");
+        let recipients: Vec<&str> = reply.to.iter().chain(&reply.cc).map(|a| a.email.as_str()).collect();
+        assert_eq!(recipients, ["maya@northstar.example", "lee@northstar.example"], "own addresses are not recipients");
+
+        // Written to the account's own address: nothing to choose.
+        source.to = vec![Address::new(None, "me@one.example")];
+        let mut plain = Draft::in_response_to(acct.clone(), DraftKind::Reply, &source, &owner, 2);
+        plain.answer_from_alias(&source, &owner.email, &aliases);
+        assert_eq!(plain.from_address, None);
+        assert_eq!(plain.sender_email(&owner.email), "me@one.example");
+
+        // Sending a sent message again keeps the address it went out from.
+        let mut sent = msg(Address::new(None, "me@two.example"), 100);
+        sent.is_outgoing = true;
+        let mut again = Draft::resend_of(acct.clone(), &sent, 3);
+        again.answer_from_alias(&sent, &owner.email, &aliases);
+        assert_eq!(again.from_address.as_deref(), Some("me@two.example"));
+
+        // Older drafts have no from_address.
+        let mut json = serde_json::to_value(Draft::new(acct, DraftKind::New, 1)).unwrap();
+        json.as_object_mut().unwrap().remove("from_address");
+        assert_eq!(serde_json::from_value::<Draft>(json).unwrap().from_address, None);
     }
 
     #[test]

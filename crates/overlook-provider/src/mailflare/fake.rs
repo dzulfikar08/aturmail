@@ -15,6 +15,8 @@ use std::time::Duration;
 pub const API_KEY: &str = "ep_fake_key";
 pub const MAILBOX: &str = "mbx_1";
 pub const ADDRESS: &str = "me@example.com";
+/// Another address the fake mailbox may send as (it receives on a second domain).
+pub const ALIAS: &str = "me@second.example";
 const BASE_TIME: i64 = 1_764_756_000_000;
 
 #[derive(Default)]
@@ -419,7 +421,7 @@ fn route(state: &mut State, r: &Request) -> Reply {
             Reply::Json(200, json!({"success": true}))
         }
         ("POST", ["send"]) => {
-            if r.body["subject"].as_str().unwrap_or("").is_empty() || r.body["from"].as_str() != Some(ADDRESS) {
+            if r.body["subject"].as_str().unwrap_or("").is_empty() || !matches!(r.body["from"].as_str(), Some(ADDRESS | ALIAS)) {
                 return Reply::Json(400, json!({"error": {"formErrors": [], "fieldErrors": {"subject": ["Required"]}}}));
             }
             state.sent.push(r.body.clone());

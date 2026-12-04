@@ -3009,6 +3009,10 @@ fn save_draft_tx(tx: &Connection, d: &Draft) -> Result<()> {
     if d.request_read_receipt {
         tx.execute("INSERT INTO draft_read_receipts(draft_id, request_read_receipt) VALUES(?1, 1)", [&d.id.0])?;
     }
+    tx.execute("DELETE FROM draft_from_addresses WHERE draft_id=?1", [&d.id.0])?;
+    if let Some(address) = d.from_address.as_deref().map(str::trim).filter(|a| !a.is_empty()) {
+        tx.execute("INSERT INTO draft_from_addresses(draft_id, address) VALUES(?1,?2)", params![d.id.0, address])?;
+    }
     tx.execute("DELETE FROM draft_attachments WHERE draft_id=?1", [&d.id.0])?;
     for a in &d.attachments {
         tx.execute(
@@ -3023,11 +3027,12 @@ fn load_drafts(c: &Connection, where_clause: &str, args: &[&dyn rusqlite::ToSql]
     let sql = format!(
         "SELECT d.id, d.account_id, d.kind, d.conversation_id, d.in_reply_to, d.to_json, d.cc_json, d.bcc_json, d.subject, d.body_text,
                 d.body_html, d.state_json, d.created_at, d.updated_at, d.provider_id, d.include_quote, i.source_json, s.signature_id, s.html,
-                COALESCE(rr.request_read_receipt, 0)
+                COALESCE(rr.request_read_receipt, 0), fa.address
          FROM drafts d
          LEFT JOIN draft_imports i ON i.draft_id=d.id
          LEFT JOIN draft_signatures s ON s.draft_id=d.id
          LEFT JOIN draft_read_receipts rr ON rr.draft_id=d.id
+         LEFT JOIN draft_from_addresses fa ON fa.draft_id=d.id
          {where_clause}"
     );
     let mut stmt = c.prepare(&sql)?;
@@ -3054,12 +3059,13 @@ fn load_drafts(c: &Connection, where_clause: &str, args: &[&dyn rusqlite::ToSql]
                 r.get::<_, Option<String>>(17)?,
                 r.get::<_, Option<String>>(18)?,
                 r.get::<_, i64>(19)? != 0,
+                r.get::<_, Option<String>>(20)?,
             ),
         ))
     })?;
     let mut drafts = Vec::new();
     for row in rows {
-        let (id, account_id, kind, conv, reply, to, cc, bcc, subject, body_text, body_html, state, created, updated, provider, include_quote, imported, (signature_id, signature_html, request_read_receipt)) = row?;
+        let (id, account_id, kind, conv, reply, to, cc, bcc, subject, body_text, body_html, state, created, updated, provider, include_quote, imported, (signature_id, signature_html, request_read_receipt, from_address)) = row?;
         drafts.push(Draft {
             id: DraftId(id),
             account_id: AccountId(account_id),
@@ -3082,6 +3088,7 @@ fn load_drafts(c: &Connection, where_clause: &str, args: &[&dyn rusqlite::ToSql]
             created_at: created,
             updated_at: updated,
             provider_id: provider.map(ProviderId),
+            from_address,
         });
     }
     if drafts.is_empty() {
@@ -3844,6 +3851,21 @@ mod tests {
         let loaded = store.draft(&draft.id).unwrap().unwrap();
         assert_eq!(loaded.attachments, draft.attachments);
         assert_eq!(loaded.attachments.iter().filter(|a| a.is_listed()).count(), 1);
+    }
+
+    #[test]
+    fn a_draft_keeps_the_address_it_is_sent_from() {
+        let store = Store::open_in_memory().unwrap();
+        seeded(&store);
+        let mut draft = Draft::new(AccountId::from("acct-1"), DraftKind::New, 10);
+        store.save_draft(&draft).unwrap();
+        assert_eq!(store.draft(&draft.id).unwrap().unwrap().from_address, None);
+        draft.from_address = Some("me@two.example".into());
+        store.save_draft(&draft).unwrap();
+        assert_eq!(store.draft(&draft.id).unwrap().unwrap().from_address.as_deref(), Some("me@two.example"));
+        draft.from_address = None;
+        store.save_draft(&draft).unwrap();
+        assert_eq!(store.draft(&draft.id).unwrap().unwrap().from_address, None, "switching back clears it");
     }
 
     #[test]

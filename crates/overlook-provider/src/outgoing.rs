@@ -82,15 +82,16 @@ fn build_message(
     keep_bcc: bool,
     font: Option<&OutgoingFont>,
 ) -> Result<Vec<u8>, String> {
+    let sender = draft.sender_email(&account.email);
     let mut builder = MimeMessage::builder()
-        .from(mailbox(&Address::named(&account.display_name, &account.email))?)
+        .from(mailbox(&Address::named(&account.display_name, sender))?)
         .subject(draft.subject.clone())
         .message_id(Some(rfc_id.to_owned()))
         .user_agent("Overlook".to_owned());
     if draft.request_read_receipt {
         // RFC 8098 §2.1: emit Disposition-Notification-To with the sending account's
         // address only when the user explicitly opted in on this message.
-        let receipt_to = mailbox(&Address::new(None, &account.email))?;
+        let receipt_to = mailbox(&Address::new(None, sender))?;
         builder = builder.header(DispositionNotificationTo(receipt_to));
     }
     if keep_bcc { builder = builder.keep_bcc(); }

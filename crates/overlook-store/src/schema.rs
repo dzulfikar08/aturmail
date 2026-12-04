@@ -4,8 +4,16 @@ use rusqlite::Connection;
 
 const MIGRATIONS: &[&str] = &[
     V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20,
-    V21, V22, V23, V24, V25, V26, V27, V28, V29,
+    V21, V22, V23, V24, V25, V26, V27, V28, V29, V30,
 ];
+
+/// The send-as address a draft goes out from, when it is not the account's own.
+const V30: &str = r#"
+CREATE TABLE draft_from_addresses (
+    draft_id TEXT PRIMARY KEY REFERENCES drafts(id) ON DELETE CASCADE,
+    address TEXT NOT NULL
+);
+"#;
 
 /// Mailflare accounts: the server, the remote mailbox and its send-as addresses. The API key
 /// is in the keyring.

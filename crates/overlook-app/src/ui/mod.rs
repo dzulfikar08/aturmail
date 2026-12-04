@@ -682,6 +682,9 @@ pub struct MailWindow {
     provider_generation: HashMap<AccountId, u64>,
     /// Cached per-account server settings (refreshed on account/server changes, never read from SQLite in render).
     account_servers: HashMap<AccountId, Option<MailServers>>,
+    /// Cached send-as addresses of Mailflare accounts (its own address included), refreshed
+    /// with `account_servers`.
+    account_send_as: HashMap<AccountId, Vec<String>>,
     /// Why an account has no provider (shown as “Sign-in required”).
     provider_issues: HashMap<AccountId, String>,
     removing_accounts: HashSet<AccountId>,
@@ -1139,6 +1142,7 @@ impl MailWindow {
             providers_loading,
             provider_generation: HashMap::new(),
             account_servers: HashMap::new(),
+            account_send_as: HashMap::new(),
             idle_watchers: HashMap::new(),
             realtime_watchers: HashMap::new(),
             mailflare_setup: None,
@@ -1629,10 +1633,15 @@ impl MailWindow {
 
     pub(crate) fn refresh_account_metadata(&mut self) {
         self.account_servers.clear();
+        self.account_send_as.clear();
         for a in &self.accounts {
             if matches!(a.provider, ProviderKind::Imap | ProviderKind::Pop3) {
                 let servers = self.store.servers(&a.id).ok().flatten();
                 self.account_servers.insert(a.id.clone(), servers);
+            }
+            if a.provider == ProviderKind::Mailflare {
+                let send_as = self.store.mailflare_settings(&a.id).ok().flatten().map(|s| s.send_as).unwrap_or_default();
+                self.account_send_as.insert(a.id.clone(), send_as);
             }
         }
         self.account_marks.borrow_mut().clear();
@@ -1838,6 +1847,19 @@ impl MailWindow {
         } else {
             self.owner()
         }
+    }
+
+    /// The addresses an account can send from, its own first; just its own for accounts with
+    /// no send-as list.
+    pub(crate) fn sender_addresses(&self, id: &AccountId) -> Vec<String> {
+        let own = self.account_email(id);
+        let mut out = vec![own.clone()];
+        for a in self.account_send_as.get(id).into_iter().flatten() {
+            if !out.iter().any(|o| o.eq_ignore_ascii_case(a)) {
+                out.push(a.to_lowercase());
+            }
+        }
+        out
     }
 
     pub(crate) fn account_email(&self, id: &AccountId) -> String {
@@ -4791,6 +4813,7 @@ impl MailWindow {
         let reply_acct = self.reply_account_for(&source);
         let reply_owner = Address::named(&reply_acct.display_name, &reply_acct.email);
         let mut draft = Draft::in_response_to_with(reply_acct.id.clone(), kind, &source, &reply_owner, now(), self.prefs.quote_on_reply);
+        draft.answer_from_alias(&source, &reply_acct.email, &self.sender_addresses(&reply_acct.id));
         // The quoted original is appended at send time and shown collapsed under the editor, and
         // the signature goes between what is written and the quote.
         self.apply_signature(&mut draft, self.default_signature_id_for(&reply_acct.id, true).as_deref());
@@ -4812,7 +4835,8 @@ impl MailWindow {
             return;
         }
         let reply_acct = self.reply_account_for(&source);
-        let draft = Draft::resend_of(reply_acct.id, &source, now());
+        let mut draft = Draft::resend_of(reply_acct.id.clone(), &source, now());
+        draft.answer_from_alias(&source, &reply_acct.email, &self.sender_addresses(&reply_acct.id));
         let to_save = draft.clone();
         self.open_composer(draft, window, cx);
         self.attach_forwarded(to_save.id.clone(), source, window, cx);
